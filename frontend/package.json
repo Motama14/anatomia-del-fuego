@@ -1,0 +1,28 @@
+{
+  "name": "anatomia-del-fuego",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prestart": "node scripts/preparar-datos.mjs public",
+    "start": "vite",
+    "dev": "npm start",
+    "test": "node --test tests/*.test.mjs",
+    "build": "tsc --noEmit && vite build",
+    "postbuild": "node scripts/preparar-datos.mjs dist && node scripts/crear-visor.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "^5.15.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@maplibre/maplibre-gl-style-spec": "^24.10.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
+  }
+}

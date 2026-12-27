@@ -1,0 +1,8 @@
+{
+  "radio_m": 1500,
+  "ventana_h": 48,
+  "celda_persistencia_m": 500,
+  "dias_persistencia_anual": 30,
+  "excluir_canarias": true,
+  "limites_canarias": [-19, 27, -13, 30]
+}

@@ -1,0 +1,29 @@
+# Datos locales y resultados reproducibles
+/datos/VIIRS/
+/datos/descargas/
+/datos/salida/
+/frontend/public/historico/
+/docs/validacion/muestra*.csv
+/docs/validacion/revisiones/
+
+# Configuración local y entornos de Python
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Archivos de trabajo y compilaciones
+.work/
+node_modules/
+dist/
+target/
+
+# IDE y sistema operativo
+.idea/
+*.iml
+Thumbs.db
+Desktop.ini
+.DS_Store
