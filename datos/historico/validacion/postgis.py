@@ -2,9 +2,9 @@
 import csv
 import hashlib
 import json
-import os
 
 import psycopg
+from datos.comun.base import configuracion
 from psycopg.types.json import Jsonb
 
 from .comun import BASE, CFG, DOC, PARAM, RESULTADOS
@@ -28,9 +28,7 @@ def publicar():
     version = resumen_archivos(sorted(BASE.glob("*.py")) + [BASE / "config.json"])
     ref = RESULTADOS / "referencias.csv"
     conjunto = resumen_archivos([ref])
-    with psycopg.connect(host=os.getenv("POSTGRES_HOST", "localhost"), port=os.getenv("POSTGRES_PORT", "5432"),
-                         dbname=os.getenv("POSTGRES_DB", "fuego"), user=os.getenv("POSTGRES_USER", "fuego"),
-                         password=os.environ["POSTGRES_PASSWORD"]) as db, db.cursor() as c:
+    with psycopg.connect(**configuracion()) as db, db.cursor() as c:
         c.execute("LOCK TABLE ejecucion_validacion IN SHARE ROW EXCLUSIVE MODE")
         c.execute("SELECT id FROM lote_historico WHERE activo AND huella=%s FOR SHARE", (control["huella"],))
         lote = c.fetchone()
