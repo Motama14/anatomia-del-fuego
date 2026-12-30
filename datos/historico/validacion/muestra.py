@@ -17,23 +17,49 @@ def estrato(e):
             "uno" if e["numFocos"] == 1 else "varios", anio == CFG["provisional"])
 
 
-def seleccionar(eventos, n, semilla):
+def distribuir(eventos, n):
     estratos = defaultdict(list)
     for e in eventos:
         estratos[estrato(e)].append(e)
     if not len(estratos) <= n <= len(eventos):
         raise ValueError("Tamaño de muestra incompatible con la población")
+    while True:
+        cuotas = {k: 1 for k in sorted(estratos)}
+        for _ in range(n - len(cuotas)):
+            disponibles = (k for k in cuotas if cuotas[k] < len(estratos[k]))
+            k = max(disponibles, key=lambda x: n*len(estratos[x])/len(eventos) - cuotas[x])
+            cuotas[k] += 1
+        # Solo combinamos usos del mismo periodo, número de focos y provisionalidad.
+        franjas = defaultdict(list)
+        for k in cuotas:
+            franjas[k[0], k[2], k[3]].append(k)
+        fusion = False
+        for (periodo_, focos, provisional), claves in franjas.items():
+            pequenas = [k for k in claves if cuotas[k] < 3]
+            if not pequenas or len(claves) == 1:
+                continue
+            agrupado = (periodo_, "agrupado", focos, provisional)
+            if agrupado in claves and agrupado not in pequenas:
+                pequenas.append(agrupado)
+            if len(pequenas) == 1:
+                pequenas.append(min((k for k in claves if k not in pequenas), key=lambda k: len(estratos[k])))
+            unidos = [e for k in pequenas for e in estratos.pop(k)]
+            estratos[agrupado] = unidos
+            fusion = True
+        if not fusion:
+            return estratos, cuotas
+
+
+def seleccionar(eventos, n, semilla):
+    eventos = [e for e in eventos if e.get("estado") != "descartado"]
+    estratos, cuotas = distribuir(eventos, n)
     rng = random.Random(semilla)
-    # Asignación proporcional con un mínimo de un caso por estrato no vacío.
-    cuotas = {k: 1 for k in sorted(estratos)}
-    for _ in range(n - len(cuotas)):
-        k = max(cuotas, key=lambda x: n*len(estratos[x])/len(eventos) - cuotas[x])
-        cuotas[k] += 1
     muestra, pesos = [], []
     for k, cuota in cuotas.items():
         poblacion = sorted(estratos[k], key=lambda x: x["id"])
         pesos.append(dict(periodo=k[0], suelo=k[1], focos=k[2], provisional=k[3],
-                          poblacion=len(poblacion), muestra=cuota, peso=len(poblacion)/cuota))
+                          poblacion=len(poblacion), muestra=cuota, peso=len(poblacion)/cuota,
+                          usos_incluidos="|".join(sorted({estrato(e)[1] for e in poblacion}))))
         for e in rng.sample(poblacion, cuota):
             inicio = e["inicio"][:10]
             parametros = dict(lat=e["latitud"], lng=e["longitud"], zoom=13, date=inicio)
@@ -49,18 +75,21 @@ def seleccionar(eventos, n, semilla):
 def preparar(eventos):
     muestra, pesos = seleccionar(eventos, CFG["muestra"], CFG["semilla"])
     segunda = random.Random(CFG["semilla"] + 1).sample(muestra, CFG["doble"])
-    for nombre, filas in (("muestra_revision", muestra), ("muestra_doble", segunda)):
+    archivos = (("muestra_revision", muestra), ("muestra_doble", segunda))
+    for nombre, _ in archivos:
         ruta = DOC / (nombre + ".csv")
         if ruta.exists():
             with ruta.open(encoding="utf-8-sig") as f:
                 previa = list(csv.DictReader(f))
             if any(r["etiqueta"] or r["revisor"] or r["notas"] for r in previa):
                 raise ValueError(f"{ruta} ya tiene revisiones. Consérvalas en revisiones/ antes de regenerar.")
-        guardar(ruta, filas)
+    for nombre, filas in archivos:
+        guardar(DOC / (nombre + ".csv"), filas)
     guardar(DOC / "estratos.csv", pesos)
 
 
 def revisar(eventos, principal, doble):
+    eventos = [e for e in eventos if e.get("estado") != "descartado"]
     muestra, pesos = seleccionar(eventos, CFG["muestra"], CFG["semilla"])
     segunda = random.Random(CFG["semilla"] + 1).sample(muestra, CFG["doble"])
 
@@ -78,8 +107,9 @@ def revisar(eventos, principal, doble):
     if any(base[i]["revisor"].strip().casefold() == control[i]["revisor"].strip().casefold() for i in control):
         raise ValueError("Los casos duplicados requieren dos revisores distintos")
     desacuerdos = sum(base[i]["etiqueta"] != control[i]["etiqueta"] for i in control)
-    poblacion = Counter(estrato(e) for e in eventos)
-    por_id = {e["id"]: estrato(e) for e in eventos}
+    estratos, _ = distribuir(eventos, CFG["muestra"])
+    poblacion = {k: len(v) for k, v in estratos.items()}
+    por_id = {e["id"]: k for k, filas in estratos.items() for e in filas}
     grupos = defaultdict(Counter)
     for i, fila in base.items():
         grupos[por_id[i]][fila["etiqueta"]] += 1
