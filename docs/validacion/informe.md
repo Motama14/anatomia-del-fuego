@@ -17,7 +17,7 @@ El catálogo de partida contiene 28.908 grupos. Se analizan 28.897 y se conserva
 | ajustado | todos | 68.564 | 40.084 | 15.797 | 4.312 | 40.446 | 8.009 |
 | ajustado | snpp | 48.198 | 30.542 | 13.102 | 2.384 | 27.782 | 4.930 |
 
-El visor abre el modelo ajustado. En el modelo ajustado se pueden explorar los casos de un solo foco. La serie `todos` da prioridad a S-NPP y admite el apoyo y relleno de NOAA. Para estudiar tendencias se utiliza la serie de grupos calculada exclusivamente con S-NPP. Ambas series parten de la misma depuración. Los cambios de satélite o de disponibilidad pueden alterar la serie observada.
+El visor abre el modelo original. Al cambiar al ajustado se pueden explorar los casos de un solo foco. La serie `todos` da prioridad a S-NPP y admite el apoyo y relleno de NOAA. Para estudiar tendencias se utiliza la serie de grupos calculada exclusivamente con S-NPP. Ambas series parten de la misma depuración. Los cambios de satélite o de disponibilidad pueden alterar la serie observada.
 
 ![Grupos por año de inicio y serie](graficas/series.svg)
 

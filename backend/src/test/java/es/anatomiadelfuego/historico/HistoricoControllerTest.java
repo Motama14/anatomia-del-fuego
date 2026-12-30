@@ -26,6 +26,7 @@ class HistoricoControllerTest {
     @Test
     void exigeEstadosEIdentificadoresValidos() throws Exception {
         api.perform(get("/historico?estado=otro")).andExpect(status().isBadRequest());
+        api.perform(get("/historico?estado=descartado")).andExpect(status().isBadRequest());
         api.perform(get("/historico/invalido")).andExpect(status().isBadRequest());
         verifyNoInteractions(jdbc);
     }

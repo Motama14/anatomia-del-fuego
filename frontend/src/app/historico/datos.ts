@@ -44,6 +44,7 @@ export function preparar(e: Incendio) {
 export type Ficha = ReturnType<typeof preparar>;
 
 export type Modelo = 'original' | 'ajustado';
+export const MODELO_INICIAL: Modelo = 'original';
 
 export function porEstado(fichas: Ficha[], estado = '', provincia = '', suelo = '') {
   return fichas.filter(f => f.estado !== 'descartado' && (!estado || f.estado === estado)
@@ -64,7 +65,7 @@ export function provinciasDelLote(fichas: Ficha[]) {
   return [...provincias.entries()].sort((a, b) => a[1].localeCompare(b[1], 'es'));
 }
 
-export async function leerHistorico(signal?: AbortSignal, modelo: Modelo = 'original'): Promise<Ficha[]> {
+export async function leerHistorico(signal?: AbortSignal, modelo: Modelo = MODELO_INICIAL): Promise<Ficha[]> {
   const original = modelo === 'original';
   const local = document.getElementById(original ? 'datos-viirs' : 'datos-ajustados');
   if (local?.textContent) return porEstado(JSON.parse(local.textContent).map(preparar));

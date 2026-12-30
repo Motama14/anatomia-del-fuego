@@ -14,8 +14,8 @@ Punto de partida del 27 de diciembre de 2026 en `feat/historico-viirs`, commit `
 | B1 y B2 | Cuatro series enriquecidas con CORINE y el IGN. [Resultados, cobertura y límites](validacion/informe.md). |
 | B3 | Recurrencia por municipio y modelo con S-NPP. Pruebas de año de Madrid, provincias secundarias y municipios sin detecciones. |
 | B4 | 300 casos y 50 para doble revisión sin etiquetas. 22 estratos y un mínimo de tres casos por estrato. |
-| B5 | Visor autónomo con modelo ajustado de inicio, cobertura específica, filtros territoriales y hectáreas por referencia. Probado desde archivo sin conexión. |
-| C1 y C2 | 27 pruebas Python, 5 de Java y 13 del frontend. Tres trabajos definidos en [GitHub Actions](../.github/workflows/ci.yml). |
+| B5 | Visor autónomo con modelo original de inicio, cobertura específica, filtros territoriales y hectáreas por referencia. Probado desde archivo sin conexión. |
+| C1 y C2 | 27 pruebas Python, 8 de Java y 14 del frontend. Tres trabajos definidos en [GitHub Actions](../.github/workflows/ci.yml). |
 
 ## Próximos pasos
 

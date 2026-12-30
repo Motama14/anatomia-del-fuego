@@ -17,16 +17,18 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class HistoricoController {
     private static final ZoneId MADRID = ZoneId.of("Europe/Madrid");
+    // El estado validado prevalece. Sin validación activa, o fuera de su ámbito, queda el del catálogo base.
     private static final String CONSULTA = """
         SELECT i.id, inicio, fin, ST_X(geometria) AS longitud, ST_Y(geometria) AS latitud,
-               fuente_principal, num_focos, snpp, noaa20, noaa21, coincidencias, nrt, frp_max_mw, i.estado,
+               fuente_principal, num_focos, snpp, noaa20, noaa21, coincidencias, nrt, frp_max_mw,
+               COALESCE(v.estado, i.estado) AS estado,
                v.ficha->>'codigoMunicipioPrincipal' AS codigo_ine,
                v.ficha->>'municipioPrincipal' AS municipio, v.ficha->>'provinciaPrincipal' AS provincia,
                ARRAY(SELECT jsonb_array_elements_text(v.ficha->'provincias')) AS provincias
           FROM incendio_historico i JOIN lote_historico l ON i.lote_id = l.id
           LEFT JOIN ejecucion_validacion e ON e.lote_id=l.id AND e.activa AND e.modelo='original' AND e.serie='todos'
           LEFT JOIN incendio_validado v ON v.ejecucion_id=e.id AND v.incendio_id=i.id
-         WHERE l.activo
+         WHERE l.activo AND v.estado IS DISTINCT FROM 'descartado'
         """;
 
     public record Incendio(UUID id, Instant inicio, Instant fin, double longitud, double latitud,
@@ -53,7 +55,7 @@ public class HistoricoController {
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Intervalo invertido");
         }
-        if (estado != null && !List.of("probable", "confirmado").contains(estado)) {
+        if (estado != null && !List.of("probable", "confirmado", "posible_quema").contains(estado)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estado desconocido");
         }
 
@@ -84,7 +86,7 @@ public class HistoricoController {
             valores.put("fin", hasta.plusDays(1).atStartOfDay(MADRID).toOffsetDateTime());
         }
         if (estado != null) {
-            sql.append(" AND i.estado = :estado");
+            sql.append(" AND COALESCE(v.estado, i.estado) = :estado");
             valores.put("estado", estado);
         }
         sql.append(" ORDER BY inicio, i.id");
