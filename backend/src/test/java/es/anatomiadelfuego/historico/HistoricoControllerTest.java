@@ -31,8 +31,10 @@ class HistoricoControllerTest {
     }
 
     @Test
-    void sinLimitesNoInventaUnaProvincia() throws Exception {
-        api.perform(get("/historico?provincia=49")).andExpect(status().isServiceUnavailable());
+    void rechazaCodigosFueraDelAmbito() throws Exception {
+        for (String codigo : new String[]{"49a", "1", "99", "35", "00"}) {
+            api.perform(get("/historico?provincia=" + codigo)).andExpect(status().isBadRequest());
+        }
         verifyNoInteractions(jdbc);
     }
 }

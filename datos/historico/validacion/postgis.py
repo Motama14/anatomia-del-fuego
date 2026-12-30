@@ -5,6 +5,7 @@ import json
 
 import psycopg
 from datos.comun.base import configuracion
+from datos.comun.municipios import RESUMEN
 from psycopg.types.json import Jsonb
 
 from .comun import BASE, CFG, DOC, PARAM, RESULTADOS
@@ -25,9 +26,16 @@ def publicar():
     control = json.loads((RESULTADOS / "control.json").read_bytes())
     if huella() != control["huella"]:
         raise ValueError("El lote ha cambiado desde la validación")
-    version = resumen_archivos(sorted(BASE.glob("*.py")) + [BASE / "config.json"])
+    version = resumen_archivos(sorted(BASE.glob("*.py")) + [BASE / "config.json", BASE / "corine.json"])
     ref = RESULTADOS / "referencias.csv"
     conjunto = resumen_archivos([ref])
+    territorio = RESULTADOS / "territorio.json"
+    if territorio.exists():
+        origen = json.loads(territorio.read_bytes())["origen"]
+        if origen["municipios"] != resumen_archivos([RESUMEN]):
+            raise ValueError("Los recintos han cambiado. Repite el cruce municipal.")
+        if origen["focos"] != resumen_archivos([RESULTADOS / "municipios_focos.csv"]):
+            raise ValueError("Han cambiado las asignaciones municipales.")
     with psycopg.connect(**configuracion()) as db, db.cursor() as c:
         c.execute("LOCK TABLE ejecucion_validacion IN SHARE ROW EXCLUSIVE MODE")
         c.execute("SELECT id FROM lote_historico WHERE activo AND huella=%s FOR SHARE", (control["huella"],))
@@ -49,7 +57,11 @@ def publicar():
                 fichas = RESULTADOS / (nombre + ".json")
                 cruces = RESULTADOS / ("cruces_" + nombre + ".csv")
                 metricas = DOC / "cobertura.csv"
-                digest = resumen_archivos([fichas, cruces, metricas, RESULTADOS / "control.json"])
+                relaciones = RESULTADOS / f"municipios_{nombre}.csv"
+                archivos = [fichas, cruces, metricas, RESULTADOS / "control.json"]
+                if territorio.exists():
+                    archivos.extend([territorio, relaciones, RESUMEN])
+                digest = resumen_archivos(archivos)
                 clave = ":".join([str(lote[0]), nombre, version, conjunto, digest])
                 c.execute("SELECT id FROM ejecucion_validacion WHERE huella=%s", (clave,))
                 previa = c.fetchone()
@@ -58,6 +70,8 @@ def publicar():
                 else:
                     config = dict(CFG, agrupacion=control["parametros"] if modelo == "ajustado"
                                   else dict(PARAM, minimo=2), fuentes_sha256=control["fuentes"], conjunto=conjunto)
+                    if territorio.exists():
+                        config["municipios"] = origen
                     c.execute("INSERT INTO ejecucion_validacion(lote_id,modelo,serie,parametros,version_codigo,huella)"
                               " VALUES (%s,%s,%s,%s,%s,%s) RETURNING id",
                               (lote[0], modelo, serie, Jsonb(config), version, clave))
@@ -66,6 +80,20 @@ def publicar():
                         for e in json.loads(fichas.read_bytes()):
                             copia.write_row([eid, e["id"], e["estado"], e["fuentesConfirmacion"],
                                              e["distanciaMinM"], Jsonb(e)])
+                    if territorio.exists():
+                        with relaciones.open(encoding="utf-8") as entrada, c.copy(
+                                "COPY incendio_municipio FROM STDIN") as copia:
+                            filas = csv.reader(entrada)
+                            next(filas)
+                            for fila in filas:
+                                copia.write_row([eid, *fila])
+                        c.execute("""SELECT count(*) FROM incendio_validado v
+                            LEFT JOIN incendio_municipio im ON im.ejecucion_id=v.ejecucion_id
+                              AND im.incendio_id=v.incendio_id AND im.principal
+                            WHERE v.ejecucion_id=%s AND im.codigo_ine IS DISTINCT FROM
+                              (v.ficha->>'codigoMunicipioPrincipal')""", (eid,))
+                        if c.fetchone()[0]:
+                            raise ValueError("El municipio principal no coincide con la ficha")
                     with cruces.open(encoding="utf-8") as entrada, c.copy("COPY coincidencia FROM STDIN") as copia:
                         for r in csv.DictReader(entrada):
                             copia.write_row([eid, conjunto, r["referencia"], r["incendio_id"],

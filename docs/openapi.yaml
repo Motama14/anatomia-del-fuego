@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Anatomía del Fuego · Histórico VIIRS
-  version: 0.1.0
+  version: 0.2.0
 paths:
   /historico:
     get:
@@ -12,8 +12,8 @@ paths:
         - {name: estado, in: query, schema: {type: string, enum: [probable, confirmado]}}
         - name: provincia
           in: query
-          description: No disponible con las fuentes VIIRS locales
-          schema: {type: string}
+          description: Código INE de dos cifras. Incluye cualquier provincia con focos del grupo de la serie original/todos.
+          schema: {type: string, pattern: '^[0-9]{2}$', example: '49'}
       responses:
         '200':
           description: Incendios por orden de inicio
@@ -22,8 +22,8 @@ paths:
               schema:
                 type: array
                 items: {$ref: '#/components/schemas/Incendio'}
-        '400': {description: Intervalo o estado incorrecto}
-        '503': {description: Filtro por provincia no disponible}
+        '400': {description: 'Intervalo, estado o provincia incorrectos'}
+        '503': {description: Falta la asignación municipal del lote activo}
   /historico/validacion:
     get:
       summary: Grupos validados del lote activo dentro del ámbito, salvo descartados
@@ -43,9 +43,20 @@ paths:
                     - type: object
                       required: [suelo, fuentesConfirmacion, distanciaMinM]
                       properties:
-                        suelo: {type: string}
+                        suelo: {type: string, enum: [industrial, urbano, agricola, mixto, forestal, otro, no_disponible]}
                         fuentesConfirmacion: {type: array, items: {type: string}}
                         distanciaMinM: {type: number, nullable: true}
+                        superficies:
+                          type: array
+                          description: Una fila por referencia sin desplazamiento temporal. Las superficies no se suman.
+                          items:
+                            type: object
+                            required: [fuente, referencia, ha]
+                            properties:
+                              fuente: {type: string}
+                              referencia: {type: string}
+                              ha: {type: number, minimum: 0}
+                        focosPorProximidad: {type: integer, minimum: 0}
         '400': {description: Modelo o serie desconocidos}
         '404': {description: Validación no publicada para este lote}
   /historico/{id}:
@@ -61,6 +72,41 @@ paths:
               schema: {$ref: '#/components/schemas/Incendio'}
         '400': {description: UUID incorrecto}
         '404': {description: Incendio inexistente}
+  /municipios/{id}/recurrencia:
+    get:
+      summary: Grupos detectados en el municipio por año de inicio en Madrid
+      description: Cuenta una vez cada grupo S-NPP no descartado con focos en el municipio. No mide todos los incendios ni se usa en prevención.
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, pattern: '^[0-9]{5}$'}}
+        - {name: modelo, in: query, schema: {type: string, enum: [original, ajustado], default: original}}
+      responses:
+        '200':
+          description: Serie de 2012 a 2026 con años sin actividad y aviso de interrupción en 2022
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [codigoIne, modelo, serie, anios, aniosCompletos, aniosConActividad, aviso]
+                properties:
+                  codigoIne: {type: string}
+                  modelo: {type: string}
+                  serie: {type: string, enum: [snpp]}
+                  aniosCompletos: {type: integer}
+                  aniosConActividad: {type: integer, description: Años completos con al menos un grupo}
+                  aviso: {type: string}
+                  anios:
+                    type: array
+                    items:
+                      type: object
+                      required: [anio, total, confirmados, completo]
+                      properties:
+                        anio: {type: integer}
+                        total: {type: integer}
+                        confirmados: {type: integer}
+                        completo: {type: boolean}
+        '400': {description: Código mal formado o modelo inválido}
+        '404': {description: Municipio inexistente}
+        '503': {description: Serie municipal sin publicar}
 components:
   schemas:
     Incendio:
@@ -81,3 +127,10 @@ components:
         nrt: {type: integer, description: Observaciones provisionales}
         frpMaxMw: {type: number, description: Potencia radiativa máxima observada en el grupo}
         estado: {type: string, enum: [probable, confirmado, posible_quema]}
+        codigoMunicipioPrincipal: {type: string, nullable: true}
+        municipioPrincipal: {type: string, nullable: true}
+        provinciaPrincipal: {type: string, nullable: true}
+        provincias:
+          type: array
+          description: Códigos de todas las provincias con focos del grupo
+          items: {type: string, pattern: '^[0-9]{2}$'}
