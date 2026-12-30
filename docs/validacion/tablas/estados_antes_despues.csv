@@ -1,0 +1,17 @@
+serie,estado,antes,despues
+original_todos,confirmado,10810,10810
+original_todos,probable,18087,4347
+original_todos,posible_quema,0,11685
+original_todos,descartado,0,2055
+original_snpp,confirmado,8131,8131
+original_snpp,probable,9736,2395
+original_snpp,posible_quema,0,6318
+original_snpp,descartado,0,1023
+ajustado_todos,confirmado,15797,15797
+ajustado_todos,probable,18029,4312
+ajustado_todos,posible_quema,34738,40446
+ajustado_todos,descartado,0,8009
+ajustado_snpp,confirmado,13102,13102
+ajustado_snpp,probable,9761,2384
+ajustado_snpp,posible_quema,25335,27782
+ajustado_snpp,descartado,0,4930

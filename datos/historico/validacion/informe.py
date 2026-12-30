@@ -113,6 +113,36 @@ def generar(revisiones=None):
         and r["serie"] == "todos" and r["escala"] == "anio" and r["periodo"] == str(CFG["provisional"])
         and r["tramo_ha"] == "todos")
     datos["huellas"] = "\n".join(f"| {nombre} | `{sha}` |" for nombre, sha in control["fuentes"].items())
+    datos["territorio"] = "La ejecución no incluye resultados de suelo ni de municipios."
+    territorio = RESULTADOS / "territorio.json"
+    if territorio.exists():
+        detalle = json.loads(territorio.read_bytes())
+        origen = detalle["origen"]
+        lineas = [
+            "Los recintos municipales proceden del [IGN](https://api-features.ign.es/collections/administrativeunit). "
+            "Se asigna cada foco al municipio que lo contiene, o al más cercano a menos de 1 km. "
+            "El municipio con más focos es el principal. En un empate se prefiere el del punto representativo. "
+            "El [reparto provincial](tablas/provincias.csv) cuenta solo la provincia principal. "
+            "El filtro del visor admite todas las provincias del grupo.",
+        ]
+        if "corine" in origen:
+            lineas.append("Se utiliza [CORINE Land Cover de Copernicus, distribuido por el CNIG]"
+                "(https://centrodedescargas.cnig.es/CentroDescargas/corine-land-cover). "
+                "Se elige la edición de 2012 para grupos iniciados hasta 2017 y la de 2018 desde ese año. "
+                "Cada foco toma el uso de mayor superficie en un radio de 190 m. En el grupo votan los focos con datos. "
+                "El empate da mixto. La [comparación de estados](tablas/estados_antes_despues.csv) conserva "
+                "los confirmados y muestra el efecto de añadir suelo. No cambia la cobertura.")
+            for anio, metadatos in origen["corine"].items():
+                datos["huellas"] += f"\n| CLC{anio}_GPKG.zip | `{metadatos['zip']}` |"
+        lineas.append("| Serie | Grupos | Sin municipio | Sin suelo | Sin suelo (%) |\n"
+                      "| --- | ---: | ---: | ---: | ---: |")
+        for nombre, r in detalle["series"].items():
+            linea = (f"| {nombre} | {numero(r['total'])} | {numero(r['sin_asignar'])} | "
+                     f"{numero(r['sin_suelo'])} | {decimal(100*r['sin_suelo']/r['total'])} |")
+            lineas[-1] += "\n" + linea
+        datos["territorio"] = "\n\n".join(lineas)
+        mun = json.loads((SALIDA / "municipios.json").read_bytes())
+        datos["huellas"] += f"\n| Inventario de recintos IGN, {mun['fecha'][:10]} | `{mun['sha256_ign']}` |"
     for fuente, estadisticas in control["referencias"].items():
         datos[fuente] = numero(estadisticas["admitidas"])
     plantilla = Template((BASE / "informe.md.in").read_text(encoding="utf-8"))

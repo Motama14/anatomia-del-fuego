@@ -8,6 +8,8 @@ Plataforma web que reúne datos públicos para ayudar a los servicios de emergen
 
 - [`docs/HISTORICO.md`](docs/HISTORICO.md) explica el procesamiento de los CSV de `datos/VIIRS/`.
 - [Validación del histórico](docs/validacion/informe.md) recoge la cobertura por referencia y la muestra de revisión.
+- [Base de datos y copias](docs/BASE_DE_DATOS.md) explica el desarrollo local, los permisos y la publicación.
+- [Estado y pendientes](docs/ROADMAP.md) distingue las pruebas locales de la revisión y el despliegue.
 - [Fuentes de datos](docs/FUENTES_DE_DATOS.md) recoge las fuentes previstas y sus limitaciones.
 - [`docs/openapi.yaml`](docs/openapi.yaml) contiene el contrato de la API implementada.
 
@@ -115,6 +117,7 @@ anatomia-del-fuego/
 ├── backend/                     API de Spring Boot
 │   └── src/                     Código, migraciones de Flyway y pruebas
 ├── datos/
+│   ├── comun/                   Municipios, permisos, inventarios y copias
 │   ├── VIIRS/                   CSV originales de S-NPP, NOAA-20 y NOAA-21
 │   ├── descargas/               Referencias de validación y cartografía del IGN
 │   ├── historico/               Procesamiento en Python y módulo de validación
@@ -127,6 +130,9 @@ anatomia-del-fuego/
 │   ├── scripts/                 Preparación de datos y empaquetado del visor
 │   ├── src/                     Aplicación React y cartografía en assets/
 │   └── tests/                   Pruebas del visor
+├── infra/                       Usuarios de PostgreSQL
+├── docker-compose.yml           PostGIS accesible desde el propio equipo
+├── .env.example                 Plantilla local sin secretos
 └── README.md
 ```
 
@@ -175,28 +181,17 @@ anatomia-del-fuego/
 
 ## Puesta en marcha
 
-Para el histórico local, desde la raíz y con un entorno virtual activo, ejecuta los siguientes comandos.
+Si tienes el lote validado, abre `datos/salida/visor.html` con doble clic. Para recompilar el visor y probar la aplicación desde la raíz con un entorno virtual activo, ejecuta los siguientes comandos.
 
 ```bash
 python -m pip install -r datos/requirements.txt
-python -m datos.historico
+python -m unittest discover -s datos/tests
 npm --prefix frontend ci
 npm --prefix frontend test
 npm --prefix frontend run build
 ```
 
-Abre `datos/salida/visor.html`. La [guía](docs/HISTORICO.md) incluye las versiones probadas y la configuración opcional de PostGIS. El resto de esta sección describe la puesta en marcha prevista para la plataforma completa.
-
-**Requisitos:** Docker, JDK, Node.js y Python. Fijad aquí las versiones exactas al crear los proyectos.
-
-```bash
-cp .env.example .env              # y rellenar los valores
-docker compose up -d              # PostgreSQL + PostGIS
-
-cd backend && ./mvnw spring-boot:run
-cd frontend && npm install && npm start
-cd datos && python -m venv .venv && pip install -r requirements.txt
-```
+La [guía del histórico](docs/HISTORICO.md) distingue el primer procesamiento de las actualizaciones del lote ya validado. Para usar la API sigue la [guía de PostgreSQL](docs/BASE_DE_DATOS.md). Se trabaja con Python 3.9, Node.js 24, Java 17, Maven 3.9, PostgreSQL 17 y PostGIS 3.5.
 
 ### Variables de entorno
 
@@ -238,18 +233,17 @@ Propuesta inicial. Todas las geometrías van en EPSG:4326 y con índice GiST.
 
 **Objetivo:** convertir focos sueltos en incendios consultables.
 
-**Versión local disponible.** El histórico parte de los CSV de S-NPP, NOAA-20 y NOAA-21 de `datos/VIIRS/`. S-NPP tiene prioridad. La validación opcional contrasta los grupos con las referencias de `datos/descargas/`. El visor permite consultar el origen y el estado. Quedan pendientes el uso del suelo, las superficies propias y el desglose municipal.
+**Versión local disponible.** El histórico parte de los CSV de S-NPP, NOAA-20 y NOAA-21 de `datos/VIIRS/`. S-NPP tiene prioridad. El visor abre el modelo ajustado y permite filtrar por fechas, estado, origen, provincia y uso del suelo. Los grupos confirmados muestran la superficie declarada por cada referencia. La revisión de fiabilidad sigue pendiente.
 
 ### Proceso
 
 1. **Descargar** focos VIIRS del archivo de FIRMS. MODIS solo si hacen falta años anteriores a 2012.
 2. **Filtrar:**
    - Quitar los de confianza baja.
-   - Quitar los que caen en suelo industrial o urbano según CORINE.
    - Quitar los puntos que se repiten muchos días al año en el mismo sitio.
-   - Marcar los de suelo agrícola como "posible quema", sin borrarlos.
-3. **Agrupar** con ST-DBSCAN: 1,5 km y 48 h de separación máxima.
-4. **Contrastar** con los perímetros de EFFIS. Si coincide, `confirmado`; si no, `probable`.
+3. **Agrupar** con una ventana de 48 horas. El modelo original usa 1,5 km y dos focos como mínimo. El ajustado usa 2 km y admite un solo foco.
+4. **Contrastar** con EFFIS, ESFire30 y EGIF. Una referencia confirma el grupo incluso en suelo industrial. En ausencia de coincidencias se descarta el industrial y se marca el agrícola o un único foco como posible quema. El suelo urbano se conserva.
+5. **Localizar** los focos con los recintos del IGN y clasificar el suelo con CORINE 2012 o 2018. La recurrencia municipal usa solo la serie homogénea S-NPP.
 
 ### API
 
@@ -257,7 +251,8 @@ Propuesta inicial. Todas las geometrías van en EPSG:4326 y con índice GiST.
 | --- | --- |
 | `GET /historico?desde&hasta&provincia&estado` | Lista filtrada de incendios |
 | `GET /historico/{id}` | Ficha de un incendio |
-| `GET /municipios/{id}/recurrencia` | Frecuencia con la que ha ardido un municipio |
+| `GET /historico/validacion?modelo&serie` | Fichas validadas, evidencias y territorios |
+| `GET /municipios/{id}/recurrencia?modelo` | Grupos detectados por año y años completos con actividad |
 
 **Pantalla:** mapa con línea temporal, filtros y ficha.
 
@@ -472,4 +467,4 @@ Las pruebas no llaman a APIs externas: usan respuestas guardadas.
 - [ ] Quién puede confirmar un incidente
 - [ ] Si se usa la EGIF, mencionada en la descripción del concurso
 - [ ] Licencia del código
-- [ ] Versiones de Java, Node.js, Python y PostgreSQL
+- [x] Versiones de Java, Node.js, Python y PostgreSQL documentadas en las guías
