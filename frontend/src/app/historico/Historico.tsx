@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cobertura, descargar, filtrar, leerHistorico, ORIGENES, porAnio, porEstado, type Ficha, type Intervalo, type Modelo } from './datos';
+import { cobertura, descargar, filtrar, leerHistorico, ORIGENES, porAnio, porEstado, provinciasDelLote, type Ficha, type Intervalo, type Modelo } from './datos';
 import { espana, Mapa } from './mapa';
 import { PREFERENCIA, SIN_RED, vistaInicial, type Vista } from './cartografia';
 
@@ -7,9 +7,13 @@ const dia = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: '
 const fecha = new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'medium', timeStyle: 'short' });
 const numero = new Intl.NumberFormat('es-ES', { useGrouping: 'always' }).format;
 const estados: Record<string, string> = { confirmado: 'Confirmado', probable: 'Probable', posible_quema: 'Posible quema' };
+const suelos: Record<string, string> = { forestal: 'Forestal', agricola: 'Agrícola', industrial: 'Industrial',
+  urbano: 'Urbano', mixto: 'Mixto', otro: 'Otro', no_disponible: 'Sin datos' };
+const nombreFuente = (s: string) => s === 'esfire30' ? 'ESFire30' : s.toUpperCase();
 
 export function Historico() {
-  const [modelo, setModelo] = useState<Modelo>('original');
+  const [modelo, setModelo] = useState<Modelo>(() =>
+    document.getElementById('datos-viirs') && !document.getElementById('datos-ajustados') ? 'original' : 'ajustado');
   const [vista, setVista] = useState(vistaInicial);
   const [fichas, setFichas] = useState<Ficha[]>();
   const [error, setError] = useState(false);
@@ -71,7 +75,12 @@ interface OpcionesVisor {
 function Visor({ fichas, modelo, cambiar, vista, setVista }: OpcionesVisor) {
   const validado = fichas[0].fuentesConfirmacion !== undefined;
   const [estado, setEstado] = useState('');
-  const candidatas = useMemo(() => estado ? porEstado(fichas, estado) : fichas, [fichas, estado]);
+  const [provincia, setProvincia] = useState('');
+  const [suelo, setSuelo] = useState('');
+  const provincias = useMemo(() => provinciasDelLote(fichas), [fichas]);
+  const clases = useMemo(() => new Set(fichas.map(f => f.suelo)), [fichas]);
+  const conSuelo = [...clases].some(c => c && c !== 'no_disponible');
+  const candidatas = useMemo(() => porEstado(fichas, estado, provincia, suelo), [fichas, estado, provincia, suelo]);
   const limites = useMemo(() => cobertura(fichas), [fichas]);
   const [intervalo, setIntervalo] = useState(limites);
   const [origen, setOrigen] = useState(-1);
@@ -142,7 +151,7 @@ function Visor({ fichas, modelo, cambiar, vista, setVista }: OpcionesVisor) {
                   </svg>
                 </button>
                 <ControlesMapa vista={vista} elegir={elegirVista} aviso={avisoMapa} />
-                <Creditos vista={vista} validado={validado} />
+                <Creditos vista={vista} validado={validado} conSuelo={conSuelo} />
               </>
             )}
           </div>
@@ -173,7 +182,7 @@ function Visor({ fichas, modelo, cambiar, vista, setVista }: OpcionesVisor) {
           <section className="filtros">
             <div className="fila">
               <h2>Grupos de focos</h2>
-              <button className="texto" onClick={() => { setEstado(''); aplicar(limites, -1); mapa.current?.centrar(); }}>
+              <button className="texto" onClick={() => { setEstado(''); setProvincia(''); setSuelo(''); aplicar(limites, -1); mapa.current?.centrar(); }}>
                 Restablecer
               </button>
             </div>
@@ -194,6 +203,20 @@ function Visor({ fichas, modelo, cambiar, vista, setVista }: OpcionesVisor) {
                 {Object.entries(estados).filter(([k]) => fichas.some(f => f.estado === k))
                   .map(([k, v]) => <option key={k} value={k}>{v}</option>)}
               </select></label>
+            </div>}
+            {validado && <p className="cobertura">
+              <b>{modelo === 'ajustado' ? '83,2' : '79,2'} %</b> de cobertura en EFFIS · &gt;30 ha · 2016–2025
+            </p>}
+            {(provincias.length > 0 || conSuelo) && <div className="fechas validacion">
+              {provincias.length > 0 && <label>Provincia<select value={provincia} onChange={e => { seleccionar(undefined); setProvincia(e.target.value); }}>
+                <option value="">Todas</option>
+                {provincias.map(([cod, nombre]) => <option key={cod} value={cod}>{nombre}</option>)}
+                <option value="sin">Sin asignar</option>
+              </select></label>}
+              {conSuelo && <label>Uso del suelo<select value={suelo} onChange={e => { seleccionar(undefined); setSuelo(e.target.value); }}>
+                <option value="">Todos</option>
+                {Object.entries(suelos).filter(([k]) => clases.has(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+              </select></label>}
             </div>}
             <div className="fechas">
               <label>Desde <input type="date" min={limites.desde} max={limites.hasta} value={intervalo.desde}
@@ -250,12 +273,14 @@ function ControlesMapa({ vista, elegir, aviso }: { vista: Vista; elegir: (v: Vis
   );
 }
 
-function Creditos({ vista, validado }: { vista: Vista; validado: boolean }) {
+function Creditos({ vista, validado, conSuelo }: { vista: Vista; validado: boolean; conSuelo: boolean }) {
   return (
     <div className="creditos">
       <span>NASA FIRMS · VIIRS{validado && ' · EFFIS · ESFire30 · EGIF'} · <a
         href="https://api-features.ign.es/collections/administrativeunit" target="_blank" rel="noopener noreferrer"
-        title="Obra derivada de Unidades Administrativas 2026 CC BY 4.0 ign.es">© IGN 2026</a></span>
+        title="Obra derivada de Unidades Administrativas 2026 CC BY 4.0 ign.es">© IGN 2026</a>
+        {conSuelo && <> · <a href="https://centrodedescargas.cnig.es/CentroDescargas/corine-land-cover"
+          target="_blank" rel="noopener noreferrer">Copernicus CORINE 2012/2018</a></>}</span>
       {vista.base !== 'cuadricula' && <span>
         <a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>
         {' · '}<a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a>
@@ -274,7 +299,7 @@ function Destacados({ fichas, elegir }: { fichas: Ficha[]; elegir: (id: string) 
       {fichas.map(f => (
         <button className="evento" key={f.id} onClick={() => elegir(f.id)}>
           <i style={{ background: ORIGENES[f.origen].color }}/>
-          <span>{dia.format(new Date(f.inicio))}<small>{f.latitud}°, {f.longitud}°</small></span>
+          <span>{dia.format(new Date(f.inicio))}<small>{f.municipioPrincipal ?? (f.latitud + '°, ' + f.longitud + '°')}</small></span>
           <b>{numero(f.numFocos)} {f.numFocos === 1 ? 'foco' : 'focos'}</b><span aria-hidden="true">›</span>
         </button>
       ))}
@@ -290,11 +315,16 @@ function Detalle({ ficha: f, cerrar }: { ficha: Ficha; cerrar: () => void }) {
         <h2>Ficha del incendio</h2>
         <button className="texto" onClick={cerrar}>Cerrar ×</button>
       </div>
-      <h3>{f.latitud}°, {f.longitud}°</h3>
+      <h3>{f.municipioPrincipal ? f.municipioPrincipal + ' · ' + f.provinciaPrincipal : 'Sin municipio asignado'}</h3>
       <dl>
+        <dt>Coordenadas</dt><dd>{f.latitud}°, {f.longitud}°</dd>
+        {f.suelo && <><dt>Uso del suelo</dt><dd>{suelos[f.suelo]}</dd></>}
+        {!!f.focosPorProximidad && <><dt>Por proximidad</dt><dd>{f.focosPorProximidad} a menos de 1 km</dd></>}
         <dt>Estado</dt><dd>{estados[f.estado] ?? f.estado}</dd>
         {!!f.fuentesConfirmacion?.length && <>
-          <dt>Referencias</dt><dd>{f.fuentesConfirmacion.map(s => s === 'esfire30' ? 'ESFire30' : s.toUpperCase()).join(' · ')}</dd>
+          <dt>Referencias</dt><dd>{f.fuentesConfirmacion.map(nombreFuente).join(' · ')}</dd>
+          {!!f.superficies?.length && <><dt>Superficie declarada</dt><dd>{f.superficies.map(s =>
+            <div key={s.fuente + ':' + s.referencia} title={s.referencia}>{numero(s.ha)} ha según {nombreFuente(s.fuente)}</div>)}</dd></>}
           {f.distanciaMinM != null && <><dt>Distancia mínima</dt><dd>{numero(f.distanciaMinM)} m</dd></>}
         </>}
         <dt>Primera detección</dt><dd>{fecha.format(new Date(f.inicio))}</dd>

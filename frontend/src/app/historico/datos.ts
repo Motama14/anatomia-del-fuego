@@ -10,6 +10,13 @@ export interface Incendio {
   estado: string;
   fuentesConfirmacion?: string[];
   distanciaMinM?: number | null;
+  superficies?: { fuente: string; referencia: string; ha: number }[];
+  suelo?: string;
+  municipioPrincipal?: string | null;
+  codigoMunicipioPrincipal?: string | null;
+  provinciaPrincipal?: string | null;
+  provincias?: string[];
+  focosPorProximidad?: number;
   snpp: number;
   noaa20: number;
   noaa21: number;
@@ -38,8 +45,23 @@ export type Ficha = ReturnType<typeof preparar>;
 
 export type Modelo = 'original' | 'ajustado';
 
-export function porEstado(fichas: Ficha[], estado = '') {
-  return fichas.filter(f => f.estado !== 'descartado' && (!estado || f.estado === estado));
+export function porEstado(fichas: Ficha[], estado = '', provincia = '', suelo = '') {
+  return fichas.filter(f => f.estado !== 'descartado' && (!estado || f.estado === estado)
+    && (!provincia || (provincia === 'sin' ? !f.provincias?.length : f.provincias?.includes(provincia)))
+    && (!suelo || f.suelo === suelo));
+}
+
+export function provinciasDelLote(fichas: Ficha[]) {
+  const provincias = new Map<string, string>();
+  for (const f of fichas) {
+    for (const codigo of f.provincias ?? []) {
+      if (!provincias.has(codigo)) provincias.set(codigo, codigo);
+    }
+    if (f.codigoMunicipioPrincipal && f.provinciaPrincipal) {
+      provincias.set(f.codigoMunicipioPrincipal.slice(0, 2), f.provinciaPrincipal);
+    }
+  }
+  return [...provincias.entries()].sort((a, b) => a[1].localeCompare(b[1], 'es'));
 }
 
 export async function leerHistorico(signal?: AbortSignal, modelo: Modelo = 'original'): Promise<Ficha[]> {
@@ -96,10 +118,17 @@ export function porAnio(fichas: Ficha[], limites: Intervalo, origen: number) {
   return totales.map((total, i) => ({ anio: primero + i, total, altura: total * 60 / maximo }));
 }
 
+function celda(valor: unknown): string {
+  const texto = Array.isArray(valor)
+    ? valor.map(v => typeof v === 'string' ? v : v.fuente + ' ' + v.referencia + ' (' + v.ha + ' ha)').join('|')
+    : String(valor ?? '');
+  return /[",\r\n]/.test(texto) ? '"' + texto.replaceAll('"', '""') + '"' : texto;
+}
+
 export function descargar(fichas: Ficha[]) {
   if (!fichas.length) return;
   const campos = Object.keys(fichas[0]).filter(c => !['desde', 'hasta', 'origen'].includes(c)) as (keyof Incendio)[];
-  const filas = fichas.map(f => campos.map(c => c === 'fuentesConfirmacion' ? f[c]?.join('|') : f[c]).join(','));
+  const filas = fichas.map(f => campos.map(c => celda(f[c])).join(','));
   const csv = new Blob([[campos.join(','), ...filas].join('\r\n')], {type: 'text/csv;charset=utf-8'});
   const enlace = document.createElement('a');
   enlace.href = URL.createObjectURL(csv);

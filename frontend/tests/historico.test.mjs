@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { cobertura, filtrar, porAnio, porEstado, preparar } from '../src/app/historico/datos.ts';
+import { cobertura, filtrar, porAnio, porEstado, preparar, provinciasDelLote } from '../src/app/historico/datos.ts';
 
 const fichas = [
   { id: 'a', inicio: '2023-12-31T21:00:00Z', fin: '2023-12-31T23:15:00Z', snpp: 2, coincidencias: 0, numFocos: 2 },
@@ -35,6 +35,17 @@ test('la selección por origen no modifica los totales del resto de fuentes', ()
     assert.deepEqual(resultado.conteo, [1, 1, 1]);
   }
   assert.deepEqual(filtrar(fichas, periodo, -1).destacados.map(f => f.id), ['b', 'c', 'a']);
+});
+
+test('provincia secundaria y uso del suelo se combinan con estado, fecha y origen', () => {
+  const filas = fichas.map((f, i) => ({...f, estado: 'confirmado', codigoMunicipioPrincipal: '37001',
+    provinciaPrincipal: 'Salamanca', provincias: i === 1 ? ['37'] : ['37', '49'], suelo: 'forestal'}));
+  assert.deepEqual(provinciasDelLote(filas), [['49', '49'], ['37', 'Salamanca']]);
+  const ambas = porEstado(filas, 'confirmado', '49', 'forestal');
+  assert.deepEqual(ambas, [filas[0], filas[2]]);
+  assert.deepEqual(filtrar(ambas, {desde: '2024-01-01', hasta: '2024-01-01'}, 0).visibles, [filas[0]]);
+  assert.deepEqual(porEstado(filas, 'probable', '49', 'forestal'), []);
+  assert.deepEqual(porEstado(filas, '', '49', 'agricola'), []);
 });
 
 test('un intervalo invertido no da resultados', () => {
