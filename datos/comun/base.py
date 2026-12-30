@@ -1,6 +1,7 @@
 """Operaciones de comprobación. Los secretos se leen del entorno, nunca de argumentos."""
 import argparse
 import os
+import secrets
 from pathlib import Path
 
 import psycopg
@@ -32,9 +33,9 @@ def comprobar_rds():
         if (fila[:2] != ("fuego", 17) or fila[2] not in ("on", "1") or not fila[3] or
                 not fila[3].startswith("3.") or not fila[4]):
             raise ValueError("Revisa base, versión, PostGIS o rds.force_ssl")
-    # Sin enviar contraseñas ni consultar el fichero de contraseñas para la prueba sin TLS.
-    sin_tls = dict(conf, sslmode="disable", gssencmode="disable", password="",
-                   passfile=str(RAIZ / ".local/sin-credenciales"))
+    # Un valor aleatorio desechable evita que libpq herede una credencial real
+    # de PGPASSWORD o del fichero de contraseñas en esta comprobación sin TLS.
+    sin_tls = dict(conf, sslmode="disable", gssencmode="disable", password=secrets.token_urlsafe(32))
     try:
         with psycopg.connect(**sin_tls):
             raise ValueError("Conexión sin TLS aceptada")

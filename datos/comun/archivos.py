@@ -1,6 +1,8 @@
 """Inventario para preparar y comprobar una copia privada. No conecta a S3."""
 import argparse
 import csv
+import json
+import shutil
 from pathlib import Path, PurePosixPath
 
 from .copias import RAIZ, sha256
@@ -26,7 +28,7 @@ def archivos():
         yield DOC / nombre, "revisiones/" + nombre
 
 
-def preparar():
+def preparar(copiar=False):
     destino = RAIZ / "copias/s3"
     destino.mkdir(exist_ok=True, parents=True)
     filas = []
@@ -39,16 +41,39 @@ def preparar():
         filas.append((nombre, f.stat().st_size, h, f.relative_to(RAIZ).as_posix()))
     rutas = {r[0] for r in filas}
     necesarios = {"originales/descargas/" + n for n in ("effis.zip", "esfire30.zip", "sin_datos.json",
-                  "ign-autonomias.geojson", "Xml_20261227_190011.zip")}
+                  "ign-autonomias.geojson", "Xml_20261227_190011.zip", "CLC2012_GPKG.zip", "CLC2018_GPKG.zip",
+                  "ign-municipios/inventario.json")}
+    ign = DATOS / "descargas/ign-municipios/inventario.json"
+    if ign.exists():
+        necesarios.update("originales/descargas/ign-municipios/" + p["archivo"] for p in json.loads(ign.read_bytes()))
     necesarios.update("resultados/" + n for n in ("incendios.csv", "incendios.json", "incendios.geojson",
                        "focos.csv", "resumen.json", "visor.html", "validacion/control.json",
-                       "validacion/parametros_congelados.json", "validacion/referencias.csv"))
+                       "validacion/parametros_congelados.json", "validacion/referencias.csv",
+                       "municipios.csv.gz", "municipios.json", "validacion/municipios_focos.csv",
+                       "validacion/territorio.json", "validacion/asignaciones/control.json"))
+    for anio in (2012, 2018):
+        necesarios.update(f"resultados/validacion/suelos_{anio}.{ext}" for ext in ("json", "csv"))
     for m in ("original", "ajustado"):
         necesarios.add(f"resultados/validacion/estados_{m}.csv")
         for s in ("todos", "snpp"):
-            necesarios.update((f"resultados/validacion/{m}_{s}.json", f"resultados/validacion/cruces_{m}_{s}.csv"))
+            necesarios.update((f"resultados/validacion/{m}_{s}.json", f"resultados/validacion/cruces_{m}_{s}.csv",
+                               f"resultados/validacion/municipios_{m}_{s}.csv",
+                               f"resultados/validacion/asignaciones/{m}_{s}.txt"))
     if necesarios - rutas or len([r for r in rutas if r.startswith("originales/VIIRS/") and r.endswith(".csv")]) < 6:
         raise ValueError(f"Revisa los seis CSV y los ficheros que faltan {sorted(necesarios-rutas)}")
+    if copiar:
+        # Una copia independiente permite subir carpetas sin exponer los originales.
+        for nombre, _, h, origen in filas:
+            copia = destino / nombre
+            if not copia.resolve().is_relative_to(destino.resolve()):
+                raise ValueError("La carpeta de destino contiene un enlace externo")
+            if copia.exists():
+                if sha256(copia) != h:
+                    raise ValueError(f"Ya existe una copia diferente de {nombre}. Consérvala aparte.")
+                continue
+            copia.parent.mkdir(parents=True, exist_ok=True)
+            with (RAIZ / origen).open("rb") as fuente, copia.open("xb") as nuevo:
+                shutil.copyfileobj(fuente, nuevo, 1024 * 1024)
     with (destino / "inventario.csv").open("w", newline="", encoding="utf-8") as salida:
         tabla = csv.writer(salida)
         tabla.writerow(["ruta_s3", "bytes", "sha256", "origen_local"])
@@ -57,6 +82,8 @@ def preparar():
         for nombre, _, h, _ in filas:
             f.write(f"{h}  {nombre}\n")
     print(len(filas), "archivos,", sum(r[1] for r in filas), "bytes. EFFIS verificado.", destino)
+    if copiar:
+        verificar(destino, destino / "SHA256SUMS")
 
 
 def verificar(carpeta, manifiesto):
@@ -80,10 +107,12 @@ def verificar(carpeta, manifiesto):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--verificar", type=Path)
+    modo = parser.add_mutually_exclusive_group()
+    modo.add_argument("--verificar", type=Path)
+    modo.add_argument("--copiar", action="store_true", help="Prepara las carpetas para el navegador en copias/s3")
     parser.add_argument("--manifiesto", type=Path, default=RAIZ / "copias/s3/SHA256SUMS")
     args = parser.parse_args()
     if args.verificar:
         verificar(args.verificar, args.manifiesto)
     else:
-        preparar()
+        preparar(args.copiar)
