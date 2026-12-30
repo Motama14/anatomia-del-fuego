@@ -4,7 +4,7 @@ El catálogo base lee exclusivamente los CSV locales `datos/VIIRS/**/fire_*.csv`
 
 ## Cómo usarlo
 
-Si ya existe [el visor local](../datos/salida/visor.html), ábrelo con doble clic en un navegador con WebGL 2. Empieza en el modelo **ajustado**. Selecciona un año o un intervalo y combina origen, provincia, estado y uso del suelo. La exportación guarda la selección actual. La cobertura de EFFIS se refiere a las referencias de más de 30 ha del periodo 2016–2025 y al modelo seleccionado. No se recalcula al filtrar.
+Si ya existe [el visor local](../datos/salida/visor.html), ábrelo con doble clic en un navegador con WebGL 2. Empieza en el modelo **original** y el selector permite cambiar al ajustado. Selecciona un año o un intervalo y combina origen, provincia, estado y uso del suelo. La exportación guarda la selección actual. La cobertura de EFFIS se refiere a las referencias de más de 30 ha del periodo 2016–2025 y al modelo seleccionado. No se recalcula al filtrar.
 
 La ficha de un grupo confirmado muestra las hectáreas declaradas por cada referencia, sin sumarlas. Pueden corresponder a partes diferentes de un episodio o a varias observaciones del mismo incendio. La extensión no se deduce del número de focos. El visor autónomo pasó de 38.634.627 a 57.165.729 bytes al incluir los nuevos resultados.
 
@@ -140,6 +140,6 @@ Se ha probado con Java 17, Maven 3.9, Spring Boot 3.5.16, PostgreSQL 17.12 y Pos
 
 1. Ejecuta `mvn -f backend/pom.xml test` y `mvn -f backend/pom.xml spring-boot:run`. Espera a que Flyway aplique la migración.
 2. Sigue el [orden de carga](BASE_DE_DATOS.md#carga) para publicar municipios, catálogo y series validadas. Repetir una carga idéntica reactiva su lote sin duplicar filas.
-3. Prueba `GET http://localhost:8080/historico?desde=2024-07-01&hasta=2024-07-31&provincia=49` y `GET /historico/{id}`. Las fechas se interpretan como días de Madrid. El filtro devuelve 400 con códigos fuera del ámbito y 503 si todavía falta la asignación del lote activo.
+3. Prueba `GET http://localhost:8080/historico?desde=2024-07-01&hasta=2024-07-31&provincia=49` y `GET /historico/{id}`. Las fechas se interpretan como días de Madrid. El filtro devuelve 400 con códigos fuera del ámbito y 503 si todavía falta la asignación del lote activo. El campo y el filtro `estado` usan la validación activa `original/todos` y admiten `probable`, `confirmado` y `posible_quema`. Sin validación activa, o en los grupos fuera de su ámbito, se usa el estado del catálogo base. Los descartados no aparecen en la lista y su ficha devuelve 404.
 4. Con `npm.cmd --prefix frontend start`, abre `http://localhost:4200/?api` para usar la API a través del proxy de Vite. En `http://localhost:4200/` el visor React lee las fichas locales copiadas al arrancar. La compilación genera la web en `frontend/dist/` y, si hay datos locales, el archivo autónomo `datos/salida/visor.html`.
 5. Para publicar la validación ya calculada en el mismo lote, ejecuta `python -m datos.historico.validacion.postgis`. La ruta `GET /historico/validacion?modelo=original&serie=todos` admite también `modelo=ajustado` y `serie=snpp`. Las fichas se guardan en `incendio_validado` por ejecución, de modo que el mismo identificador puede tener estados distintos sin modificar las tablas originales.

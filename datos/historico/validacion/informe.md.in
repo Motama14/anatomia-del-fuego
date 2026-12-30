@@ -14,7 +14,7 @@ El catálogo de partida contiene $total_original grupos. Se analizan $dentro y s
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 $estados
 
-El visor abre el modelo ajustado. En el modelo ajustado se pueden explorar los casos de un solo foco. La serie `todos` da prioridad a S-NPP y admite el apoyo y relleno de NOAA. Para estudiar tendencias se utiliza la serie de grupos calculada exclusivamente con S-NPP. Ambas series parten de la misma depuración. Los cambios de satélite o de disponibilidad pueden alterar la serie observada.
+El visor abre el modelo original. Al cambiar al ajustado se pueden explorar los casos de un solo foco. La serie `todos` da prioridad a S-NPP y admite el apoyo y relleno de NOAA. Para estudiar tendencias se utiliza la serie de grupos calculada exclusivamente con S-NPP. Ambas series parten de la misma depuración. Los cambios de satélite o de disponibilidad pueden alterar la serie observada.
 
 ![Grupos por año de inicio y serie](graficas/series.svg)
 

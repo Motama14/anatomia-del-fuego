@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cobertura, descargar, filtrar, leerHistorico, ORIGENES, porAnio, porEstado, provinciasDelLote, type Ficha, type Intervalo, type Modelo } from './datos';
+import { cobertura, descargar, filtrar, leerHistorico, MODELO_INICIAL, ORIGENES, porAnio, porEstado, provinciasDelLote, type Ficha, type Intervalo, type Modelo } from './datos';
 import { espana, Mapa } from './mapa';
 import { PREFERENCIA, SIN_RED, vistaInicial, type Vista } from './cartografia';
 
@@ -12,8 +12,7 @@ const suelos: Record<string, string> = { forestal: 'Forestal', agricola: 'Agríc
 const nombreFuente = (s: string) => s === 'esfire30' ? 'ESFire30' : s.toUpperCase();
 
 export function Historico() {
-  const [modelo, setModelo] = useState<Modelo>(() =>
-    document.getElementById('datos-viirs') && !document.getElementById('datos-ajustados') ? 'original' : 'ajustado');
+  const [modelo, setModelo] = useState<Modelo>(MODELO_INICIAL);
   const [vista, setVista] = useState(vistaInicial);
   const [fichas, setFichas] = useState<Ficha[]>();
   const [error, setError] = useState(false);

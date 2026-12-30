@@ -6,10 +6,14 @@ paths:
   /historico:
     get:
       summary: Grupos cuya duración se solapa con el intervalo de días de Madrid
+      description: Excluye los grupos descartados por la validación activa de la serie original/todos.
       parameters:
         - {name: desde, in: query, schema: {type: string, format: date}}
         - {name: hasta, in: query, schema: {type: string, format: date}}
-        - {name: estado, in: query, schema: {type: string, enum: [probable, confirmado]}}
+        - name: estado
+          in: query
+          description: Filtra por el mismo estado que devuelve la respuesta.
+          schema: {type: string, enum: [probable, confirmado, posible_quema]}
         - name: provincia
           in: query
           description: Código INE de dos cifras. Incluye cualquier provincia con focos del grupo de la serie original/todos.
@@ -61,7 +65,7 @@ paths:
         '404': {description: Validación no publicada para este lote}
   /historico/{id}:
     get:
-      summary: Ficha de un incendio probable
+      summary: Ficha de un grupo del lote activo
       parameters:
         - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
       responses:
@@ -71,7 +75,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Incendio'}
         '400': {description: UUID incorrecto}
-        '404': {description: Incendio inexistente}
+        '404': {description: Incendio inexistente o descartado por la validación activa}
   /municipios/{id}/recurrencia:
     get:
       summary: Grupos detectados en el municipio por año de inicio en Madrid
@@ -126,7 +130,13 @@ components:
         coincidencias: {type: integer, description: Observaciones NOAA vecinas de S-NPP}
         nrt: {type: integer, description: Observaciones provisionales}
         frpMaxMw: {type: number, description: Potencia radiativa máxima observada en el grupo}
-        estado: {type: string, enum: [probable, confirmado, posible_quema]}
+        estado:
+          type: string
+          enum: [probable, confirmado, posible_quema]
+          description: >-
+            En /historico y /historico/{id}, estado de la validación activa original/todos. Si no hay
+            validación activa o el grupo queda fuera de su ámbito, estado del catálogo base.
+            En /historico/validacion, estado de la ejecución solicitada.
         codigoMunicipioPrincipal: {type: string, nullable: true}
         municipioPrincipal: {type: string, nullable: true}
         provinciaPrincipal: {type: string, nullable: true}

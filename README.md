@@ -233,7 +233,7 @@ Propuesta inicial. Todas las geometrías van en EPSG:4326 y con índice GiST.
 
 **Objetivo:** convertir focos sueltos en incendios consultables.
 
-**Versión local disponible.** El histórico parte de los CSV de S-NPP, NOAA-20 y NOAA-21 de `datos/VIIRS/`. S-NPP tiene prioridad. El visor abre el modelo ajustado y permite filtrar por fechas, estado, origen, provincia y uso del suelo. Los grupos confirmados muestran la superficie declarada por cada referencia. La revisión de fiabilidad sigue pendiente.
+**Versión local disponible.** El histórico parte de los CSV de S-NPP, NOAA-20 y NOAA-21 de `datos/VIIRS/`. S-NPP tiene prioridad. El visor abre el modelo original, deja cambiar al ajustado y permite filtrar por fechas, estado, origen, provincia y uso del suelo. Los grupos confirmados muestran la superficie declarada por cada referencia. La revisión de fiabilidad sigue pendiente.
 
 ### Proceso
 
@@ -249,8 +249,8 @@ Propuesta inicial. Todas las geometrías van en EPSG:4326 y con índice GiST.
 
 | Endpoint | Devuelve |
 | --- | --- |
-| `GET /historico?desde&hasta&provincia&estado` | Lista filtrada de incendios |
-| `GET /historico/{id}` | Ficha de un incendio |
+| `GET /historico?desde&hasta&provincia&estado` | Lista filtrada de incendios con su estado validado, sin descartados |
+| `GET /historico/{id}` | Ficha de un incendio. Responde 404 si está descartado |
 | `GET /historico/validacion?modelo&serie` | Fichas validadas, evidencias y territorios |
 | `GET /municipios/{id}/recurrencia?modelo` | Grupos detectados por año y años completos con actividad |
 
