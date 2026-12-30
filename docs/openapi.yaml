@@ -1,0 +1,83 @@
+openapi: 3.0.3
+info:
+  title: Anatomía del Fuego · Histórico VIIRS
+  version: 0.1.0
+paths:
+  /historico:
+    get:
+      summary: Grupos cuya duración se solapa con el intervalo de días de Madrid
+      parameters:
+        - {name: desde, in: query, schema: {type: string, format: date}}
+        - {name: hasta, in: query, schema: {type: string, format: date}}
+        - {name: estado, in: query, schema: {type: string, enum: [probable, confirmado]}}
+        - name: provincia
+          in: query
+          description: No disponible con las fuentes VIIRS locales
+          schema: {type: string}
+      responses:
+        '200':
+          description: Incendios por orden de inicio
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Incendio'}
+        '400': {description: Intervalo o estado incorrecto}
+        '503': {description: Filtro por provincia no disponible}
+  /historico/validacion:
+    get:
+      summary: Grupos validados del lote activo dentro del ámbito, salvo descartados
+      parameters:
+        - {name: modelo, in: query, schema: {type: string, enum: [original, ajustado], default: original}}
+        - {name: serie, in: query, schema: {type: string, enum: [todos, snpp], default: todos}}
+      responses:
+        '200':
+          description: Fichas y evidencias de la ejecución publicada
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  allOf:
+                    - {$ref: '#/components/schemas/Incendio'}
+                    - type: object
+                      required: [suelo, fuentesConfirmacion, distanciaMinM]
+                      properties:
+                        suelo: {type: string}
+                        fuentesConfirmacion: {type: array, items: {type: string}}
+                        distanciaMinM: {type: number, nullable: true}
+        '400': {description: Modelo o serie desconocidos}
+        '404': {description: Validación no publicada para este lote}
+  /historico/{id}:
+    get:
+      summary: Ficha de un incendio probable
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Ficha del lote activo
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Incendio'}
+        '400': {description: UUID incorrecto}
+        '404': {description: Incendio inexistente}
+components:
+  schemas:
+    Incendio:
+      type: object
+      required: [id, inicio, fin, longitud, latitud, fuentePrincipal, numFocos, snpp, noaa20, noaa21, coincidencias, nrt, frpMaxMw, estado]
+      properties:
+        id: {type: string, format: uuid}
+        inicio: {type: string, format: date-time}
+        fin: {type: string, format: date-time}
+        longitud: {type: number, format: double}
+        latitud: {type: number, format: double}
+        fuentePrincipal: {type: string, enum: [S-NPP, NOAA-20, NOAA-21]}
+        numFocos: {type: integer, minimum: 1}
+        snpp: {type: integer}
+        noaa20: {type: integer}
+        noaa21: {type: integer}
+        coincidencias: {type: integer, description: Observaciones NOAA vecinas de S-NPP}
+        nrt: {type: integer, description: Observaciones provisionales}
+        frpMaxMw: {type: number, description: Potencia radiativa máxima observada en el grupo}
+        estado: {type: string, enum: [probable, confirmado, posible_quema]}

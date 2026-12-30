@@ -1,0 +1,9 @@
+periodo,suelo,focos,provisional,poblacion,muestra,peso
+2012-2017,no_disponible,uno,False,14841,65,228.3230769230769
+2012-2017,no_disponible,varios,False,8641,38,227.39473684210526
+2018-2023,no_disponible,uno,False,16487,72,228.98611111111111
+2018-2023,no_disponible,varios,False,11706,51,229.52941176470588
+2024-2026,no_disponible,uno,False,5748,25,229.92
+2024-2026,no_disponible,uno,True,3008,13,231.3846153846154
+2024-2026,no_disponible,varios,False,5098,23,221.65217391304347
+2024-2026,no_disponible,varios,True,3035,13,233.46153846153845

@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 1097" font-family="Segoe UI, Arial, sans-serif" role="img" aria-labelledby="tit desc">
+<title id="tit">Cobertura según la superficie quemada</title><desc id="desc">Modelo ajustado  ·  Intervalos de Wilson del 95 %  ·  Primer año parcial en cada fuente  ·  Sin 2026</desc>
+<rect width="100%" height="100%" rx="10" fill="#ffffff"/>
+<text x="32" y="43" text-anchor="start" fill="#172f3d" font-size="25" font-weight="700">Cobertura según la superficie quemada</text>
+<text x="32" y="71" text-anchor="start" fill="#516976" font-size="15" font-weight="400">Modelo ajustado  ·  Intervalos de Wilson del 95 %  ·  Primer año parcial en cada fuente  ·  Sin 2026</text>
+<circle cx="745" cy="35" r="6" fill="#00776e"/>
+<text x="760" y="41" text-anchor="start" fill="#172f3d" font-size="16" font-weight="600">Todos</text>
+<circle cx="910" cy="35" r="6" fill="#be4a20"/>
+<text x="925" y="41" text-anchor="start" fill="#172f3d" font-size="16" font-weight="600">S-NPP</text>
+<text x="32" y="116" text-anchor="start" fill="#172f3d" font-size="18" font-weight="700">EFFIS   ·   2016–2025</text>
+<text x="1004" y="116" text-anchor="end" fill="#516976" font-size="14" font-weight="400">Detectados / casos</text>
+<path d="M225.0,134v235" stroke="#d9e3e7"/>
+<text x="225.0" y="116" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">0 %</text>
+<path d="M329.0,134v235" stroke="#d9e3e7"/>
+<text x="329.0" y="116" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">20 %</text>
+<path d="M433.0,134v235" stroke="#d9e3e7"/>
+<text x="433.0" y="116" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">40 %</text>
+<path d="M537.0,134v235" stroke="#d9e3e7"/>
+<text x="537.0" y="116" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">60 %</text>
+<path d="M641.0,134v235" stroke="#d9e3e7"/>
+<text x="641.0" y="116" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">80 %</text>
+<path d="M745.0,134v235" stroke="#d9e3e7"/>
+<text x="745.0" y="116" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">100 %</text>
+<text x="32" y="170" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">5 a &lt;30 ha</text>
+<path d="M584.0158,155H600.79256 M584.0158,150v10 M600.79256,150v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="592.53912" cy="155" r="4.3" fill="#00776e"/>
+<text x="853" y="160" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">70,68 %</text>
+<text x="1004" y="160" text-anchor="end" fill="#516976" font-size="14" font-weight="400">2.160 / 3.056</text>
+<path d="M494.22896000000003,175H512.7071599999999 M494.22896000000003,170v10 M512.7071599999999,170v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="503.49172" cy="175" r="4.3" fill="#be4a20"/>
+<text x="853" y="180" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">53,56 %</text>
+<text x="1004" y="180" text-anchor="end" fill="#516976" font-size="14" font-weight="400">1.619 / 3.023</text>
+<text x="32" y="228" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">30 a &lt;100 ha</text>
+<path d="M629.2261599999999,213H649.04024 M629.2261599999999,208v10 M649.04024,208v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="639.4795200000001" cy="213" r="4.3" fill="#00776e"/>
+<text x="853" y="218" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">79,71 %</text>
+<text x="1004" y="218" text-anchor="end" fill="#516976" font-size="14" font-weight="400">1.363 / 1.710</text>
+<path d="M583.7792,233H606.20576 M583.7792,228v10 M606.20576,228v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="595.2426" cy="233" r="4.3" fill="#be4a20"/>
+<text x="853" y="238" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">71,20 %</text>
+<text x="1004" y="238" text-anchor="end" fill="#516976" font-size="14" font-weight="400">1.204 / 1.691</text>
+<text x="32" y="286" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">100 a 500 ha</text>
+<path d="M656.17516,271H681.3291200000001 M656.17516,266v10 M681.3291200000001,266v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="669.61924" cy="271" r="4.3" fill="#00776e"/>
+<text x="853" y="276" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">85,50 %</text>
+<text x="1004" y="276" text-anchor="end" fill="#516976" font-size="14" font-weight="400">696 / 814</text>
+<path d="M621.47504,291H650.7292 M621.47504,286v10 M650.7292,286v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="636.8296" cy="291" r="4.3" fill="#be4a20"/>
+<text x="853" y="296" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">79,20 %</text>
+<text x="1004" y="296" text-anchor="end" fill="#516976" font-size="14" font-weight="400">632 / 798</text>
+<text x="32" y="344" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">Más de 500 ha</text>
+<path d="M703.09632,329H729.17692 M703.09632,324v10 M729.17692,324v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="719.08632" cy="329" r="4.3" fill="#00776e"/>
+<text x="853" y="334" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">95,02 %</text>
+<text x="1004" y="334" text-anchor="end" fill="#516976" font-size="14" font-weight="400">286 / 301</text>
+<path d="M687.79376,349H719.6780799999999 M687.79376,344v10 M719.6780799999999,344v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="706.6843200000001" cy="349" r="4.3" fill="#be4a20"/>
+<text x="853" y="354" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">92,63 %</text>
+<text x="1004" y="354" text-anchor="end" fill="#516976" font-size="14" font-weight="400">264 / 285</text>
+<text x="32" y="411" text-anchor="start" fill="#172f3d" font-size="18" font-weight="700">ESFire30   ·   2012–2023</text>
+<text x="1004" y="411" text-anchor="end" fill="#516976" font-size="14" font-weight="400">Detectados / casos</text>
+<path d="M225.0,429v235" stroke="#d9e3e7"/>
+<text x="225.0" y="411" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">0 %</text>
+<path d="M329.0,429v235" stroke="#d9e3e7"/>
+<text x="329.0" y="411" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">20 %</text>
+<path d="M433.0,429v235" stroke="#d9e3e7"/>
+<text x="433.0" y="411" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">40 %</text>
+<path d="M537.0,429v235" stroke="#d9e3e7"/>
+<text x="537.0" y="411" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">60 %</text>
+<path d="M641.0,429v235" stroke="#d9e3e7"/>
+<text x="641.0" y="411" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">80 %</text>
+<path d="M745.0,429v235" stroke="#d9e3e7"/>
+<text x="745.0" y="411" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">100 %</text>
+<text x="32" y="465" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">5 a &lt;30 ha</text>
+<path d="M360.37108,450H367.06296 M360.37108,445v10 M367.06296,445v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="363.69128" cy="450" r="4.3" fill="#00776e"/>
+<text x="853" y="455" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">26,67 %</text>
+<text x="1004" y="455" text-anchor="end" fill="#516976" font-size="14" font-weight="400">4.839 / 18.143</text>
+<path d="M347.89212,470H354.50236 M347.89212,465v10 M354.50236,465v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="351.16812000000004" cy="470" r="4.3" fill="#be4a20"/>
+<text x="853" y="475" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">24,26 %</text>
+<text x="1004" y="475" text-anchor="end" fill="#516976" font-size="14" font-weight="400">4.239 / 17.471</text>
+<text x="32" y="523" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">30 a &lt;100 ha</text>
+<path d="M452.4454,508H470.1644 M452.4454,503v10 M470.1644,503v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="461.27708" cy="508" r="4.3" fill="#00776e"/>
+<text x="853" y="513" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">45,44 %</text>
+<text x="1004" y="513" text-anchor="end" fill="#516976" font-size="14" font-weight="400">1.489 / 3.277</text>
+<path d="M439.34452,528H457.30791999999997 M439.34452,523v10 M457.30791999999997,523v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="448.28124" cy="528" r="4.3" fill="#be4a20"/>
+<text x="853" y="533" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">42,94 %</text>
+<text x="1004" y="533" text-anchor="end" fill="#516976" font-size="14" font-weight="400">1.353 / 3.151</text>
+<text x="32" y="581" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">100 a 500 ha</text>
+<path d="M563.5798,566H593.81884 M563.5798,561v10 M593.81884,561v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="579.06488" cy="566" r="4.3" fill="#00776e"/>
+<text x="853" y="571" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">68,09 %</text>
+<text x="1004" y="571" text-anchor="end" fill="#516976" font-size="14" font-weight="400">670 / 984</text>
+<path d="M554.121,586H585.854 M554.121,581v10 M585.854,581v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="570.34344" cy="586" r="4.3" fill="#be4a20"/>
+<text x="853" y="591" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">66,41 %</text>
+<text x="1004" y="591" text-anchor="end" fill="#516976" font-size="14" font-weight="400">609 / 917</text>
+<text x="32" y="639" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">Más de 500 ha</text>
+<path d="M694.55948,624H725.8416400000001 M694.55948,619v10 M725.8416400000001,619v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="713.67468" cy="624" r="4.3" fill="#00776e"/>
+<text x="853" y="629" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">93,98 %</text>
+<text x="1004" y="629" text-anchor="end" fill="#516976" font-size="14" font-weight="400">234 / 249</text>
+<path d="M683.7648,644H721.5672400000001 M683.7648,639v10 M721.5672400000001,639v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="706.76492" cy="644" r="4.3" fill="#be4a20"/>
+<text x="853" y="649" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">92,65 %</text>
+<text x="1004" y="649" text-anchor="end" fill="#516976" font-size="14" font-weight="400">189 / 204</text>
+<text x="32" y="706" text-anchor="start" fill="#172f3d" font-size="18" font-weight="700">EGIF   ·   2012–2022</text>
+<text x="1004" y="706" text-anchor="end" fill="#516976" font-size="14" font-weight="400">Detectados / casos</text>
+<path d="M225.0,724v351" stroke="#d9e3e7"/>
+<text x="225.0" y="706" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">0 %</text>
+<path d="M329.0,724v351" stroke="#d9e3e7"/>
+<text x="329.0" y="706" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">20 %</text>
+<path d="M433.0,724v351" stroke="#d9e3e7"/>
+<text x="433.0" y="706" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">40 %</text>
+<path d="M537.0,724v351" stroke="#d9e3e7"/>
+<text x="537.0" y="706" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">60 %</text>
+<path d="M641.0,724v351" stroke="#d9e3e7"/>
+<text x="641.0" y="706" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">80 %</text>
+<path d="M745.0,724v351" stroke="#d9e3e7"/>
+<text x="745.0" y="706" text-anchor="middle" fill="#516976" font-size="13" font-weight="400">100 %</text>
+<text x="32" y="760" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">Menos de 1 ha</text>
+<path d="M246.41255999999998,745H247.98192 M246.41255999999998,740v10 M247.98192,740v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="247.18424" cy="745" r="4.3" fill="#00776e"/>
+<text x="853" y="750" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">4,27 %</text>
+<text x="1004" y="750" text-anchor="end" fill="#516976" font-size="14" font-weight="400">2.939 / 68.891</text>
+<path d="M242.64984,765H244.08816 M242.64984,760v10 M244.08816,760v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="243.35548" cy="765" r="4.3" fill="#be4a20"/>
+<text x="853" y="770" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">3,53 %</text>
+<text x="1004" y="770" text-anchor="end" fill="#516976" font-size="14" font-weight="400">2.414 / 68.387</text>
+<text x="32" y="818" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">1 a &lt;5 ha</text>
+<path d="M310.89099999999996,803H316.23816 M310.89099999999996,798v10 M316.23816,798v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="313.5326" cy="803" r="4.3" fill="#00776e"/>
+<text x="853" y="808" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">17,03 %</text>
+<text x="1004" y="808" text-anchor="end" fill="#516976" font-size="14" font-weight="400">3.495 / 20.528</text>
+<path d="M298.18792,823H303.21788000000004 M298.18792,818v10 M303.21788000000004,818v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="300.66832" cy="823" r="4.3" fill="#be4a20"/>
+<text x="853" y="828" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">14,55 %</text>
+<text x="1004" y="828" text-anchor="end" fill="#516976" font-size="14" font-weight="400">2.971 / 20.417</text>
+<text x="32" y="876" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">5 a &lt;30 ha</text>
+<path d="M416.26328,861H426.21348 M416.26328,856v10 M426.21348,856v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="421.21368" cy="861" r="4.3" fill="#00776e"/>
+<text x="853" y="866" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">37,73 %</text>
+<text x="1004" y="866" text-anchor="end" fill="#516976" font-size="14" font-weight="400">3.719 / 9.856</text>
+<path d="M396.71024,881H406.45816 M396.71024,876v10 M406.45816,876v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="401.55196" cy="881" r="4.3" fill="#be4a20"/>
+<text x="853" y="886" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">33,95 %</text>
+<text x="1004" y="886" text-anchor="end" fill="#516976" font-size="14" font-weight="400">3.328 / 9.802</text>
+<text x="32" y="934" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">30 a &lt;100 ha</text>
+<path d="M528.4564,919H548.8591200000001 M528.4564,914v10 M548.8591200000001,914v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="538.7440799999999" cy="919" r="4.3" fill="#00776e"/>
+<text x="853" y="924" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">60,34 %</text>
+<text x="1004" y="924" text-anchor="end" fill="#516976" font-size="14" font-weight="400">1.439 / 2.385</text>
+<path d="M508.14156,939H528.9244000000001 M508.14156,934v10 M528.9244000000001,934v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="518.5873200000001" cy="939" r="4.3" fill="#be4a20"/>
+<text x="853" y="944" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">56,46 %</text>
+<text x="1004" y="944" text-anchor="end" fill="#516976" font-size="14" font-weight="400">1.333 / 2.361</text>
+<text x="32" y="992" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">100 a 500 ha</text>
+<path d="M600.78736,977H629.2558 M600.78736,972v10 M629.2558,972v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="615.5439200000001" cy="977" r="4.3" fill="#00776e"/>
+<text x="853" y="982" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">75,10 %</text>
+<text x="1004" y="982" text-anchor="end" fill="#516976" font-size="14" font-weight="400">718 / 956</text>
+<path d="M582.10272,997H612.0542 M582.10272,992v10 M612.0542,992v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="597.53736" cy="997" r="4.3" fill="#be4a20"/>
+<text x="853" y="1002" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">71,64 %</text>
+<text x="1004" y="1002" text-anchor="end" fill="#516976" font-size="14" font-weight="400">672 / 938</text>
+<text x="32" y="1050" text-anchor="start" fill="#172f3d" font-size="16" font-weight="400">Más de 500 ha</text>
+<path d="M658.9504,1035H701.2992 M658.9504,1030v10 M701.2992,1030v10" stroke="#00776e" stroke-width="2.3"/>
+<circle cx="683.19696" cy="1035" r="4.3" fill="#00776e"/>
+<text x="853" y="1040" text-anchor="end" fill="#00776e" font-size="15" font-weight="600">88,11 %</text>
+<text x="1004" y="1040" text-anchor="end" fill="#516976" font-size="14" font-weight="400">215 / 244</text>
+<path d="M642.3571999999999,1055H691.19352 M642.3571999999999,1050v10 M691.19352,1050v10" stroke="#be4a20" stroke-width="2.3"/>
+<circle cx="670.02328" cy="1055" r="4.3" fill="#be4a20"/>
+<text x="853" y="1060" text-anchor="end" fill="#be4a20" font-size="15" font-weight="600">85,58 %</text>
+<text x="1004" y="1060" text-anchor="end" fill="#516976" font-size="14" font-weight="400">184 / 215</text>
+</svg>

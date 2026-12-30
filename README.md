@@ -2,13 +2,14 @@
 
 Plataforma web que reúne datos públicos para ayudar a los servicios de emergencias antes, durante y después de un incendio forestal en España.
 
-> **Estado:** en diseño. Este documento describe lo que hay que construir; todavía no hay código. Actualízalo cuando algo cambie.
+> El histórico VIIRS y su validación están disponibles en local. Para ver el mapa, abre `datos/salida/visor.html` con doble clic. La prevención y la respuesta siguen en diseño.
 
 **Documentos relacionados**
 
-- [`docs/ROADMAP.md`](docs/ROADMAP.md): fases, tareas y responsables.
-- [`docs/FUENTES_DE_DATOS.md`](docs/FUENTES_DE_DATOS.md): enlaces, formatos, limitaciones y licencias.
-- `docs/openapi.yaml`: contrato de la API (por crear).
+- [`docs/HISTORICO.md`](docs/HISTORICO.md) explica el procesamiento de los CSV de `datos/VIIRS/`.
+- [Validación del histórico](docs/validacion/informe.md) recoge la cobertura por referencia y la muestra de revisión.
+- [Fuentes de datos](docs/FUENTES_DE_DATOS.md) recoge las fuentes previstas y sus limitaciones.
+- [`docs/openapi.yaml`](docs/openapi.yaml) contiene el contrato de la API implementada.
 
 ## Contenido
 
@@ -91,14 +92,14 @@ flowchart LR
     P --> DB[(PostgreSQL + PostGIS)]
     DB <--> API[API Spring Boot]
     OM[Open-Meteo] --> API
-    API --> WEB[Web Angular + MapLibre]
+    API --> WEB[Web React + MapLibre]
 ```
 
 | Parte | Tecnología | Responsabilidad |
 | --- | --- | --- |
 | `datos/` | Python | Descargar, limpiar, agrupar focos, calcular el riesgo y cargar en PostGIS |
 | `backend/` | Spring Boot, Hibernate Spatial, Flyway | API, seguridad, consultas geográficas, elipse e incidentes |
-| `frontend/` | Angular, MapLibre | Mapa y tres vistas |
+| `frontend/` | React, TypeScript, Vite, MapLibre | Mapa y tres vistas |
 | Base de datos | PostgreSQL + PostGIS | Único punto de unión entre Python y Java |
 
 **Por qué Spring Boot y no FastAPI:** el equipo ya lo domina, y la API no necesita ejecutar Python porque el riesgo se calcula por adelantado.
@@ -106,6 +107,32 @@ flowchart LR
 **Despliegue previsto:** API en Cloud Run y web en Firebase Hosting. La demo debe poder ejecutarse también en local y sin internet.
 
 ## Estructura del repositorio
+
+### Histórico disponible
+
+```text
+anatomia-del-fuego/
+├── backend/                     API de Spring Boot
+│   └── src/                     Código, migraciones de Flyway y pruebas
+├── datos/
+│   ├── VIIRS/                   CSV originales de S-NPP, NOAA-20 y NOAA-21
+│   ├── descargas/               Referencias de validación y cartografía del IGN
+│   ├── historico/               Procesamiento en Python y módulo de validación
+│   ├── tests/                   Pruebas del histórico y de la validación
+│   ├── salida/                  Catálogo, visor.html y resultados de validación
+│   └── requirements.txt
+├── docs/                        Guías, fuentes y contrato de la API
+│   └── validacion/              Informe, cobertura, muestras, tablas y gráficas
+├── frontend/
+│   ├── scripts/                 Preparación de datos y empaquetado del visor
+│   ├── src/                     Aplicación React y cartografía en assets/
+│   └── tests/                   Pruebas del visor
+└── README.md
+```
+
+Git excluye los archivos locales de `datos/VIIRS/`, `datos/descargas/` y `datos/salida/`, así como las muestras y revisiones manuales. Conserva estas carpetas al limpiar compilaciones. La [guía del histórico](docs/HISTORICO.md) explica cómo regenerar el visor y ejecutar las pruebas.
+
+### Estructura prevista para la plataforma completa
 
 ```text
 anatomia-del-fuego/
@@ -117,7 +144,7 @@ anatomia-del-fuego/
 │       │   ├── prevencion/
 │       │   └── respuesta/
 │       └── resources/db/migration/
-├── frontend/                    Angular + MapLibre
+├── frontend/                    React + TypeScript + MapLibre
 │   └── src/app/
 │       ├── comun/               mapa, login, navegación
 │       ├── historico/
@@ -148,7 +175,17 @@ anatomia-del-fuego/
 
 ## Puesta en marcha
 
-> Comandos previstos. Compruébalos y corrígelos al crear cada proyecto.
+Para el histórico local, desde la raíz y con un entorno virtual activo, ejecuta los siguientes comandos.
+
+```bash
+python -m pip install -r datos/requirements.txt
+python -m datos.historico
+npm --prefix frontend ci
+npm --prefix frontend test
+npm --prefix frontend run build
+```
+
+Abre `datos/salida/visor.html`. La [guía](docs/HISTORICO.md) incluye las versiones probadas y la configuración opcional de PostGIS. El resto de esta sección describe la puesta en marcha prevista para la plataforma completa.
 
 **Requisitos:** Docker, JDK, Node.js y Python. Fijad aquí las versiones exactas al crear los proyectos.
 
@@ -200,6 +237,8 @@ Propuesta inicial. Todas las geometrías van en EPSG:4326 y con índice GiST.
 ## Función 1: histórico
 
 **Objetivo:** convertir focos sueltos en incendios consultables.
+
+**Versión local disponible.** El histórico parte de los CSV de S-NPP, NOAA-20 y NOAA-21 de `datos/VIIRS/`. S-NPP tiene prioridad. La validación opcional contrasta los grupos con las referencias de `datos/descargas/`. El visor permite consultar el origen y el estado. Quedan pendientes el uso del suelo, las superficies propias y el desglose municipal.
 
 ### Proceso
 
@@ -420,7 +459,7 @@ Las pruebas no llaman a APIs externas: usan respuestas guardadas.
 
 ### Decidido
 
-- Un solo repositorio con Spring Boot, Angular y Python.
+- Un solo repositorio con Spring Boot, React y Python.
 - La prevención es una priorización, no una predicción.
 - La prevención calcula la recurrencia con IberFire, no con la función 1.
 - La fórmula es la base y el modelo de ML tiene que superarla.
