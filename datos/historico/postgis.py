@@ -1,10 +1,10 @@
 """Carga transaccional sobre las tablas creadas por Flyway."""
 import csv
 import hashlib
-import os
 from pathlib import Path
 
 import psycopg
+from datos.comun.base import configuracion
 
 
 def copiar(cursor, lote, archivo, tabla, columnas, indice_lon):
@@ -25,11 +25,7 @@ def cargar(carpeta):
         with (carpeta / nombre).open("rb") as datos:
             for bloque in iter(lambda: datos.read(1024 * 1024), b""):
                 huella.update(bloque)
-    with psycopg.connect(host=os.getenv("POSTGRES_HOST", "localhost"),
-                         port=os.getenv("POSTGRES_PORT", "5432"),
-                         dbname=os.getenv("POSTGRES_DB", "fuego"),
-                         user=os.getenv("POSTGRES_USER", "fuego"),
-                         password=os.environ["POSTGRES_PASSWORD"]) as conexion:
+    with psycopg.connect(**configuracion()) as conexion:
         with conexion.cursor() as cursor:
             cursor.execute("LOCK TABLE lote_historico IN SHARE ROW EXCLUSIVE MODE")
             cursor.execute("SELECT id FROM lote_historico WHERE huella = %s", (huella.hexdigest(),))

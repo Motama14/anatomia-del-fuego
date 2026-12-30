@@ -26,13 +26,16 @@ class HistoricoControllerTest {
     @Test
     void exigeEstadosEIdentificadoresValidos() throws Exception {
         api.perform(get("/historico?estado=otro")).andExpect(status().isBadRequest());
+        api.perform(get("/historico?estado=descartado")).andExpect(status().isBadRequest());
         api.perform(get("/historico/invalido")).andExpect(status().isBadRequest());
         verifyNoInteractions(jdbc);
     }
 
     @Test
-    void sinLimitesNoInventaUnaProvincia() throws Exception {
-        api.perform(get("/historico?provincia=49")).andExpect(status().isServiceUnavailable());
+    void rechazaCodigosFueraDelAmbito() throws Exception {
+        for (String codigo : new String[]{"49a", "1", "99", "35", "00"}) {
+            api.perform(get("/historico?provincia=" + codigo)).andExpect(status().isBadRequest());
+        }
         verifyNoInteractions(jdbc);
     }
 }

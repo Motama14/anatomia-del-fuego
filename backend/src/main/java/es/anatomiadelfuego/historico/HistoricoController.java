@@ -17,16 +17,25 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 public class HistoricoController {
     private static final ZoneId MADRID = ZoneId.of("Europe/Madrid");
+    // El estado validado prevalece. Sin validación activa, o fuera de su ámbito, queda el del catálogo base.
     private static final String CONSULTA = """
         SELECT i.id, inicio, fin, ST_X(geometria) AS longitud, ST_Y(geometria) AS latitud,
-               fuente_principal, num_focos, snpp, noaa20, noaa21, coincidencias, nrt, frp_max_mw, estado
+               fuente_principal, num_focos, snpp, noaa20, noaa21, coincidencias, nrt, frp_max_mw,
+               COALESCE(v.estado, i.estado) AS estado,
+               v.ficha->>'codigoMunicipioPrincipal' AS codigo_ine,
+               v.ficha->>'municipioPrincipal' AS municipio, v.ficha->>'provinciaPrincipal' AS provincia,
+               ARRAY(SELECT jsonb_array_elements_text(v.ficha->'provincias')) AS provincias
           FROM incendio_historico i JOIN lote_historico l ON i.lote_id = l.id
-         WHERE l.activo
+          LEFT JOIN ejecucion_validacion e ON e.lote_id=l.id AND e.activa AND e.modelo='original' AND e.serie='todos'
+          LEFT JOIN incendio_validado v ON v.ejecucion_id=e.id AND v.incendio_id=i.id
+         WHERE l.activo AND v.estado IS DISTINCT FROM 'descartado'
         """;
 
     public record Incendio(UUID id, Instant inicio, Instant fin, double longitud, double latitud,
                            String fuentePrincipal, int numFocos, int snpp, int noaa20, int noaa21,
-                           int coincidencias, int nrt, double frpMaxMw, String estado) {}
+                           int coincidencias, int nrt, double frpMaxMw, String estado,
+                           String codigoMunicipioPrincipal, String municipioPrincipal, String provinciaPrincipal,
+                           String[] provincias) {}
 
     private final JdbcClient jdbc;
 
@@ -39,19 +48,35 @@ public class HistoricoController {
                                  @RequestParam(required = false) LocalDate hasta,
                                  @RequestParam(required = false) String provincia,
                                  @RequestParam(required = false) String estado) {
-        if (provincia != null && !provincia.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Provincia no disponible en VIIRS");
+        if (provincia != null && (!provincia.matches("0[1-9]|[1-4][0-9]|50") ||
+                provincia.equals("35") || provincia.equals("38"))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provincia fuera del ámbito");
         }
         if (desde != null && hasta != null && desde.isAfter(hasta)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Intervalo invertido");
         }
-        if (estado != null && !List.of("probable", "confirmado").contains(estado)) {
+        if (estado != null && !List.of("probable", "confirmado", "posible_quema").contains(estado)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Estado desconocido");
         }
 
         // Los límites son días civiles de Madrid, incluidos ambos extremos.
         var sql = new StringBuilder(CONSULTA);
         var valores = new java.util.HashMap<String, Object>();
+        if (provincia != null) {
+            boolean publicada = jdbc.sql("""
+                    SELECT EXISTS(SELECT FROM ejecucion_validacion e JOIN lote_historico l ON e.lote_id=l.id
+                    WHERE l.activo AND e.activa AND e.modelo='original' AND e.serie='todos'
+                    AND e.parametros->'municipios' IS NOT NULL)
+                    """).query(Boolean.class).single();
+            if (!publicada) {
+                throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Asignación municipal no publicada");
+            }
+            sql.append("""
+                     AND EXISTS (SELECT FROM incendio_municipio im JOIN municipio m USING (codigo_ine)
+                         WHERE im.ejecucion_id=e.id AND im.incendio_id=i.id AND m.codigo_provincia=:provincia)
+                    """);
+            valores.put("provincia", provincia);
+        }
         if (desde != null) {
             sql.append(" AND fin >= :desde");
             valores.put("desde", desde.atStartOfDay(MADRID).toOffsetDateTime());
@@ -61,7 +86,7 @@ public class HistoricoController {
             valores.put("fin", hasta.plusDays(1).atStartOfDay(MADRID).toOffsetDateTime());
         }
         if (estado != null) {
-            sql.append(" AND estado = :estado");
+            sql.append(" AND COALESCE(v.estado, i.estado) = :estado");
             valores.put("estado", estado);
         }
         sql.append(" ORDER BY inicio, i.id");
@@ -98,6 +123,8 @@ public class HistoricoController {
                 fila.getTimestamp("fin").toInstant(), fila.getDouble("longitud"), fila.getDouble("latitud"),
                 fila.getString("fuente_principal"), fila.getInt("num_focos"), fila.getInt("snpp"),
                 fila.getInt("noaa20"), fila.getInt("noaa21"), fila.getInt("coincidencias"),
-                fila.getInt("nrt"), fila.getDouble("frp_max_mw"), fila.getString("estado"));
+                fila.getInt("nrt"), fila.getDouble("frp_max_mw"), fila.getString("estado"),
+                fila.getString("codigo_ine"), fila.getString("municipio"), fila.getString("provincia"),
+                (String[]) fila.getArray("provincias").getArray());
     }
 }

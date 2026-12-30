@@ -8,21 +8,23 @@ El catálogo original detectó **$aciertos_base de $casos** referencias de ese t
 
 ## Resultado para el mapa
 
-El catálogo de partida contiene $total_original grupos. Se analizan $dentro y se conservan aparte los $fuera situados al sur de 35,95° N. El recorte aproxima el alcance de Península y Baleares en los datos españoles, sin límites administrativos de precisión. El original exige dos focos. El ajustado recupera los aislados. **$individuales de los aislados** coinciden con al menos una referencia.
+El catálogo de partida contiene $total_original grupos. Se analizan $dentro y se conservan aparte los $fuera situados al sur de 35,95° N. Este corte de validación se conserva para comparar coberturas. El visor aplica además el contorno del IGN a los puntos representativos y oculta los grupos descartados. El original exige dos focos. El ajustado recupera los aislados. **$individuales de los aislados** coinciden con al menos una referencia.
 
 | Modelo | Serie | Grupos | Un foco | Confirmados | Probables | Posibles quemas | Descartados |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 $estados
 
-El visor abre el original. En el modelo ajustado se pueden explorar los casos de un solo foco. La serie `todos` da prioridad a S-NPP y admite el apoyo y relleno de NOAA. Para estudiar tendencias se vuelve a agrupar desde cero la selección de focos S-NPP. Ambas series parten de la misma depuración. Los cambios de satélite o de disponibilidad pueden alterar la serie observada.
+El visor abre el modelo original. Al cambiar al ajustado se pueden explorar los casos de un solo foco. La serie `todos` da prioridad a S-NPP y admite el apoyo y relleno de NOAA. Para estudiar tendencias se utiliza la serie de grupos calculada exclusivamente con S-NPP. Ambas series parten de la misma depuración. Los cambios de satélite o de disponibilidad pueden alterar la serie observada.
 
 ![Grupos por año de inicio y serie](graficas/series.svg)
 
 [Recuento anual](tablas/anual.csv) · [Mes y suelo](tablas/mes_suelo.csv) · [50 lugares más persistentes de cada año](tablas/lugares_actividad.csv) · [Archivos y columnas VIIRS](tablas/archivos.csv) · [Calendario de ausencias](tablas/dias_sin_datos.csv)
 
-Los recuentos se agrupan por fecha UTC de inicio. La fila `sin_recorte` conserva la base sin validar. El visor usa la hora de Madrid. La limpieza previa de VIIRS ya excluía confianza baja, los tipos distintos de 0 en SP y celdas de 500 m activas al menos 30 días en un año. Los CSV originales conservan esas observaciones. Por ello no quedan grupos descartados por esas reglas en este lote. Las coincidencias sin desplazar tienen prioridad, seguidas de fuente fija, posible quema y probable. Una ausencia de coincidencias no demuestra que el incendio sea falso.
+Los recuentos se agrupan por fecha UTC de inicio. La fila `sin_recorte` conserva la base sin validar. El visor usa la hora de Madrid. La limpieza previa de VIIRS ya excluía confianza baja, los tipos distintos de 0 en SP y celdas de 500 m activas al menos 30 días en un año. Los CSV originales conservan esas observaciones. Una coincidencia sin desplazar confirma el grupo, incluso en suelo industrial. Sin coincidencia, se descarta el suelo industrial y se marca como posible quema el suelo agrícola o un único foco. Los demás son probables. Se conserva el suelo urbano. Una ausencia de coincidencias no demuestra que el incendio sea falso.
 
-**Falta la clasificación del suelo.** No se han podido incorporar [CORINE 2012](https://land.copernicus.eu/en/products/corine-land-cover/clc-2012) y [CORINE 2018](https://land.copernicus.eu/en/products/corine-land-cover/clc2018). Se conserva `no_disponible`. La categoría de posible quema se apoya ahora en el foco único. No se asignan usos agrícolas ni industriales por inferencia. Cuando se disponga de las capas habrá que cruzar 2012–2017 con la primera y desde 2018 con la segunda, y volver a estratificar antes de comparar resultados.
+## Municipios y uso del suelo
+
+$territorio
 
 ## Cobertura por superficie y fuente
 
@@ -89,10 +91,12 @@ El [buscador de EGIF](https://servicio.mapa.gob.es/incendios/Search/Publico) pub
 
 ## Revisión humana y fiabilidad
 
+Consulta la [guía de revisión visual](GUIA_REVISION.md) antes de empezar.
+
 1. Trabajar con copias de la [muestra de 300](muestra_revision.csv) y la [segunda revisión de 50](muestra_doble.csv). El segundo revisor debe valorar los casos compartidos sin conocer la primera respuesta. Comparar primero esos 50 y acordar criterios si hay discrepancias frecuentes.
 2. En el [visor de Copernicus](https://browser.dataspace.copernicus.eu/) verificar las coordenadas y comparar escenas despejadas anteriores y posteriores a la fecha. Usar Landsat antes de 2017 y Sentinel-2 a partir de ese año. Registrar `etiqueta`, `revisor` y `notas` sin consultar el estado automático.
 3. Las etiquetas admitidas son `incendio`, `quema_agricola`, `industria`, `otro` y `no_se_ve`. Si las imágenes no permiten decidir, usar la última. Conservar los identificadores.
-4. La muestra corresponde a `ajustado/todos`. Semilla 20261227, asignación proporcional por periodo, disponibilidad de suelo, uno o varios focos y año provisional separado. Los [pesos](estratos.csv) reflejan la población de cada estrato. El cálculo pondera la proporción de incendios entre casos visibles de cada estrato, publica por separado el porcentaje no visible y estima un intervalo de Wilson con tamaño efectivo de Kish. Los 50 compartidos solo se cuentan una vez. No se calcula fiabilidad si falta un estrato visible.
+4. La muestra corresponde a `ajustado/todos` tras excluir los descartados. Semilla 20261227, asignación proporcional por periodo, disponibilidad de suelo, uno o varios focos y año provisional separado. Para este lote se agruparon los usos minoritarios dentro de cada periodo, número de focos y provisionalidad. Los 56 estratos iniciales pasaron a 22, con al menos tres revisiones en cada uno. Los [pesos](estratos.csv) indican cuántos grupos representa cada caso, dividiendo la población de su estrato entre la muestra asignada. La columna `usos_incluidos` recoge las clases agrupadas. El cálculo pondera la proporción de incendios entre casos visibles de cada estrato, publica por separado el porcentaje no visible y estima un intervalo de Wilson con tamaño efectivo de Kish. Los 50 compartidos solo se cuentan una vez. No se calcula fiabilidad si falta un estrato visible.
 
 Para repetir el análisis o incorporar las revisiones, consultar las [instrucciones de ejecución](../HISTORICO.md#validación-del-histórico). La validación no altera los archivos originales. Las descargas quedan fuera de Git.
 

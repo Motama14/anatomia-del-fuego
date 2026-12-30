@@ -23,6 +23,9 @@ def huella():
 
 
 def ejecutar():
+    if (RESULTADOS / "territorio.json").exists():
+        raise ValueError("El lote ya tiene cruces territoriales. Usa --solo-informe para conservar las "
+                         "asignaciones o guarda una copia completa antes de preparar otro lote.")
     for carpeta in DOC, RESULTADOS:
         carpeta.mkdir(exist_ok=True, parents=True)
     dias, archivos, _ = diagnosticar()

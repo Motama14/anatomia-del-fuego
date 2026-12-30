@@ -4,13 +4,15 @@ El catálogo base lee exclusivamente los CSV locales `datos/VIIRS/**/fire_*.csv`
 
 ## Cómo usarlo
 
-Si ya existe [el visor local](../datos/salida/visor.html), ábrelo con doble clic en un navegador con WebGL 2. Selecciona un año o un intervalo, pulsa una fuente para filtrarla y elige un punto para ver la ficha. El botón de exportación guarda la selección actual.
+Si ya existe [el visor local](../datos/salida/visor.html), ábrelo con doble clic en un navegador con WebGL 2. Empieza en el modelo **original** y el selector permite cambiar al ajustado. Selecciona un año o un intervalo y combina origen, provincia, estado y uso del suelo. La exportación guarda la selección actual. La cobertura de EFFIS se refiere a las referencias de más de 30 ha del periodo 2016–2025 y al modelo seleccionado. No se recalcula al filtrar.
+
+La ficha de un grupo confirmado muestra las hectáreas declaradas por cada referencia, sin sumarlas. Pueden corresponder a partes diferentes de un episodio o a varias observaciones del mismo incendio. La extensión no se deduce del número de focos. El visor autónomo pasó de 38.634.627 a 57.165.729 bytes al incluir los nuevos resultados.
 
 ### Mapas y relieve
 
 El visor muestra **España peninsular y Baleares**. El zoom mínimo encuadra el territorio completo y el desplazamiento se limita para mantener visible parte del territorio. La línea de costa y las fronteras se incluyen en el HTML y recortan todas las vistas. El botón de encuadre recupera la vista general.
 
-El filtro geográfico del visor se aplica al punto representativo de cada grupo, también en la lista, los contadores, las barras y la exportación CSV. En este lote quedan visibles 28.722 grupos del modelo original y 68.252 del ajustado. Se ocultan respectivamente 175 y 312 puntos que quedan fuera del contorno. El catálogo, la API y las cifras del informe de validación mantienen su ámbito de cálculo original. Un incendio transfronterizo puede tener focos a ambos lados de la frontera.
+El visor excluye los descartados y aplica el contorno al punto representativo del grupo. En el lote validado quedan visibles 26.667 grupos del original y 60.246 del ajustado. La lista, los contadores, las barras y el CSV usan ese mismo criterio. El filtro por provincia tiene en cuenta todos los focos del grupo. La API y el informe conservan el ámbito de validación previo al recorte visual.
 
 El [contorno local](../frontend/src/assets/espana.geojson) es una obra derivada de [Unidades Administrativas 2026 del IGN](https://api-features.ign.es/collections/administrativeunit), [CC BY 4.0](https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf). Se unieron las unidades y se simplificaron sus bordes para su visualización. Se omiten islotes y huecos menores de unos 5.000 m². Los nombres de localidades utilizan un contorno más ligero. Para regenerarlo, guarda la [consulta de comunidades autónomas](https://api-features.ign.es/collections/administrativeunit/items?nationallevel=https%3A%2F%2Finspire.ec.europa.eu%2Fcodelist%2FAdministrativeHierarchyLevel%2F2ndOrder&limit=25&f=json) en `datos/descargas/ign-autonomias.geojson`, ejecuta `python -m datos.historico.contorno` y vuelve a compilar el frontend. La ejecución normal utiliza el contorno ya incluido.
 
@@ -20,7 +22,9 @@ Arriba a la izquierda puedes elegir **Oscuro** (inicial) o **Claro** para ver lo
 
 Los mapas claro y oscuro consultan [OpenFreeMap](https://openfreemap.org/quick_start/) con el esquema [OpenMapTiles](https://openmaptiles.org/) y datos de [© colaboradores de OpenStreetMap](https://www.openstreetmap.org/copyright). El relieve utiliza [Terrain Tiles de Mapzen en AWS](https://registry.opendata.aws/terrain-tiles/) en formato Terrarium, con datos europeos de Copernicus EU-DEM financiados por la Unión Europea y datos globales de USGS y NOAA. Consulta los [créditos de las elevaciones](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Los servicios externos reciben solicitudes de teselas de la zona visible y de tipografías. Las fichas de incendios y los CSV se procesan por separado y no se envían a esos servicios.
 
-Para regenerarlo desde la raíz en PowerShell, usa un Python instalado y Node.js 24. La ejecución se ha probado con Python 3.9.0, pyproj 3.6.1, psycopg 3.2.13 y Node.js 24.21.0. El visor usa React 19 con TypeScript, Vite 7 y MapLibre.
+### Primer procesamiento en una carpeta sin resultados
+
+Usa PowerShell desde la raíz. Se ha probado con Python 3.9.0, pyproj 3.6.1, psycopg 3.2.13 y Node.js 24.21.0. El visor usa React 19 con TypeScript, Vite 7 y MapLibre. En el lote ya validado conserva las salidas y ejecuta solo las pruebas o la compilación del frontend.
 
 ```powershell
 python -m venv .venv
@@ -69,7 +73,7 @@ La cobertura cambia a lo largo de la serie. S-NPP empieza el 20 de enero de 2012
 
 El gráfico asigna cada grupo al año de su primera observación en hora de Madrid. Los filtros de fechas incluyen grupos en curso que se solapan con el intervalo. Un grupo iniciado en diciembre puede aparecer al consultar enero del año siguiente.
 
-Los CSV de VIIRS por sí solos no determinan municipios, recurrencia municipal, uso del suelo ni superficie quemada. La coincidencia entre sensores tampoco garantiza que dos focos pertenezcan al mismo incendio. El catálogo base conserva el estado `probable`. La validación publica los estados por separado.
+Los CSV de VIIRS por sí solos no determinan municipios, recurrencia municipal, uso del suelo ni superficie quemada. El catálogo base conserva el estado `probable`. La validación añade las referencias, CORINE y los municipios por separado.
 
 ## Validación del histórico
 
@@ -84,7 +88,7 @@ El [informe](validacion/informe.md) recoge los años, campos, supuestos, enlaces
 | `Xml_20261227_190011.zip` | [Exportación XML de EGIF](https://servicio.mapa.gob.es/incendios/Search/Publico) facilitada por el usuario. El nombre se configura en [config.json](../datos/historico/validacion/config.json) |
 | `sin_datos.json` | Respuesta de [FIRMS](https://firms.modaps.eosdis.nasa.gov/api/missing_data/?action=fetch_data) a la petición GET con cabecera `X-Requested-With` de valor `XMLHttpRequest` |
 
-Con el histórico ya generado, ejecuta desde la raíz en PowerShell
+Solo para una primera validación sin cruces anteriores, ejecuta desde la raíz en PowerShell
 
 ```powershell
 .\.venv\Scripts\python.exe -m datos.historico.validacion
@@ -94,7 +98,35 @@ npm.cmd --prefix frontend run build
 
 La primera ejecución fija los parámetros con 2022. Las siguientes leen `datos/salida/validacion/parametros_congelados.json`. En esa carpeta se guardan las fichas y los cruces de cada modelo y serie, las referencias, las huellas de control y los grupos fuera del ámbito. El valor de `desplazamiento` en los cruces es el signo del control temporal. El valor cero identifica las coincidencias que se utilizan para asignar el estado. El indicador de evaluabilidad por serie restringe los denominadores. Solo se usa la validación en el visor si corresponde al lote compilado. El selector de modelo cambia la agrupación y restablece los filtros. La opción de origen «Solo S-NPP» filtra grupos de la serie mixta. Para las tendencias usa la serie reagrupada `snpp` del informe.
 
-Los CSV de revisión quedan fuera de Git. Guarda las dos copias cumplimentadas bajo `docs/validacion/revisiones/`. Para recalcular la fiabilidad sin rehacer los cruces ni sobrescribir las revisiones ejecuta
+### Municipios, suelo y recurrencia
+
+El lote actual ya contiene los resultados. Se conservaron los parámetros de 2022. La relación de focos del original con todos los sensores procede de `focos.csv`. Para las otras tres series se reconstruyeron únicamente las asignaciones, comprobando identificadores, cantidades y campos de las fichas antes de guardarlas. Las líneas de `datos/salida/validacion/asignaciones/` siguen el orden de los focos en el ámbito. Reutiliza esas asignaciones.
+
+Los [recintos del IGN](https://api-features.ign.es/collections/administrativeunit) se descargaron el 29 de diciembre de 2026. El inventario en `datos/descargas/ign-municipios/` conserva fechas, consultas y huellas SHA-256 por página. Se procesaron 8.042 municipios de 48 provincias, excluyendo Canarias, Ceuta y Melilla y separando 88 territorios especiales. La superficie se calcula en EPSG:25830. La superficie forestal municipal permanece vacía, pues la clasificación por foco no aporta la extensión forestal del municipio.
+
+Se cruzaron 313.869 focos. De ellos, 1.505 se asignaron por proximidad estrictamente inferior a 1 km y 406 quedaron fuera. Ante una frontera exacta se elige el menor código INE entre los que cubren el punto. Gana el municipio con más focos. Desempata el punto representativo y, si persiste el empate, el código. Los [totales provinciales](validacion/tablas/provincias.csv) cuentan solo la provincia principal.
+
+Para reproducir el trabajo en otra copia del lote, utiliza los GeoPackage de [CORINE del CNIG](https://centrodedescargas.cnig.es/CentroDescargas/corine-land-cover). Conserva los ZIP en `datos/descargas/` y extrae con 7-Zip `CLC2012_ES.gpkg` y `CLC2018_ES.gpkg` en `.work/clc/`. Se leen las capas de ocupación CLC12_ES y CLC18_ES en EPSG:25830. Los arcos de 175 geometrías de la segunda capa se convierten en tramos con PostGIS local. Configura primero la [base local](BASE_DE_DATOS.md).
+
+```powershell
+.\.venv\Scripts\python.exe -m datos.comun.descargar_ign
+.\.venv\Scripts\python.exe -m datos.comun.municipios
+.\.venv\Scripts\python.exe -m datos.historico.validacion.asignaciones
+.\.venv\Scripts\python.exe -m datos.historico.validacion.territorio
+.\.venv\Scripts\python.exe -m datos.historico.validacion.suelos 2012
+.\.venv\Scripts\python.exe -m datos.historico.validacion.suelos 2018
+.\.venv\Scripts\python.exe -m datos.historico.validacion.enriquecer --corine
+.\.venv\Scripts\python.exe -m datos.historico.validacion --solo-informe
+npm.cmd --prefix frontend run build
+```
+
+La edición se elige según el inicio UTC del grupo, incluso si cruza de año. Se compara el área cubierta por cada [clase](../datos/historico/validacion/corine.json) dentro de 190 m alrededor del foco. Cada foco con datos tiene un voto en su grupo. Los empates dan `mixto`. El uso urbano permanece visible. Los estados de antes y después figuran en [la tabla de cambios](validacion/tablas/estados_antes_despues.csv).
+
+La consulta `GET /municipios/49003/recurrencia?modelo=ajustado` devuelve una fila anual de 2012 a 2026. Usa los grupos detectados de la serie S-NPP, por año de inicio en Madrid, sin duplicar grupos dentro de un municipio. El modelo por defecto de la API es el original. Se indican los dos años extremos incompletos y el corte de 15 días en 2022. Prevención calcula su propia recurrencia con IberFire.
+
+### Revisión
+
+Los CSV de revisión quedan fuera de Git. La [guía de una página](validacion/GUIA_REVISION.md) indica cómo revisar sin consultar el estado automático. Guarda las dos copias cumplimentadas bajo `docs/validacion/revisiones/`. Para recalcular la fiabilidad sin rehacer los cruces ni sobrescribir las revisiones ejecuta
 
 ```powershell
 .\.venv\Scripts\python.exe -m datos.historico.validacion --solo-informe --revisiones docs/validacion/revisiones/principal.csv docs/validacion/revisiones/doble.csv
@@ -104,10 +136,10 @@ La plantilla del informe documenta las características de los archivos inspecci
 
 ## API y PostGIS opcionales
 
-Se ha probado con Java 17, Maven 3.9, Spring Boot 3.5.16, PostgreSQL 17 y PostGIS 3.7. Usa una base PostgreSQL con PostGIS instalado y permisos para que Flyway cree el esquema. Define `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` en las terminales de Java y Python. Los valores predeterminados son localhost, 5432, fuego y fuego. La contraseña es obligatoria.
+Se ha probado con Java 17, Maven 3.9, Spring Boot 3.5.16, PostgreSQL 17.12 y PostGIS 3.5.3. Usa una base PostgreSQL con PostGIS instalado y permisos para que Flyway cree el esquema. Define `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD` en las terminales de Java y Python. Los valores predeterminados son localhost, 5432, fuego y fuego. La contraseña es obligatoria.
 
 1. Ejecuta `mvn -f backend/pom.xml test` y `mvn -f backend/pom.xml spring-boot:run`. Espera a que Flyway aplique la migración.
-2. En otra terminal, carga los resultados generados con `.\.venv\Scripts\python.exe -m datos.historico.postgis`. También puedes generar y cargar en una pasada con `python -m datos.historico --postgis`. Cada conjunto distinto se publica en una transacción. Repetir una carga idéntica reactiva su lote sin duplicar filas.
-3. Prueba `GET http://localhost:8080/historico?desde=2024-07-01&hasta=2024-07-31&estado=probable` y `GET /historico/{id}`. Las fechas se interpretan como días de Madrid. El filtro por provincia responde con HTTP 503 mientras falte esa información.
+2. Sigue el [orden de carga](BASE_DE_DATOS.md#carga) para publicar municipios, catálogo y series validadas. Repetir una carga idéntica reactiva su lote sin duplicar filas.
+3. Prueba `GET http://localhost:8080/historico?desde=2024-07-01&hasta=2024-07-31&provincia=49` y `GET /historico/{id}`. Las fechas se interpretan como días de Madrid. El filtro devuelve 400 con códigos fuera del ámbito y 503 si todavía falta la asignación del lote activo. El campo y el filtro `estado` usan la validación activa `original/todos` y admiten `probable`, `confirmado` y `posible_quema`. Sin validación activa, o en los grupos fuera de su ámbito, se usa el estado del catálogo base. Los descartados no aparecen en la lista y su ficha devuelve 404.
 4. Con `npm.cmd --prefix frontend start`, abre `http://localhost:4200/?api` para usar la API a través del proxy de Vite. En `http://localhost:4200/` el visor React lee las fichas locales copiadas al arrancar. La compilación genera la web en `frontend/dist/` y, si hay datos locales, el archivo autónomo `datos/salida/visor.html`.
 5. Para publicar la validación ya calculada en el mismo lote, ejecuta `python -m datos.historico.validacion.postgis`. La ruta `GET /historico/validacion?modelo=original&serie=todos` admite también `modelo=ajustado` y `serie=snpp`. Las fichas se guardan en `incendio_validado` por ejecución, de modo que el mismo identificador puede tener estados distintos sin modificar las tablas originales.

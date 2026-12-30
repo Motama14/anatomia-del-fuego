@@ -5,9 +5,13 @@
 /frontend/public/historico/
 /docs/validacion/muestra*.csv
 /docs/validacion/revisiones/
+/copias/
+/.local/
+*.dump
 
 # Configuración local y entornos de Python
 .env
+env.example
 .env.*
 !.env.example
 .venv/

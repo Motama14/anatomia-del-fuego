@@ -8,24 +8,35 @@ El catálogo original detectó **2.202 de 2.781** referencias de ese tamaño (79
 
 ## Resultado para el mapa
 
-El catálogo de partida contiene 28.908 grupos. Se analizan 28.897 y se conservan aparte los 11 situados al sur de 35,95° N. El recorte aproxima el alcance de Península y Baleares en los datos españoles, sin límites administrativos de precisión. El original exige dos focos. El ajustado recupera los aislados. **5.346 de los aislados** coinciden con al menos una referencia.
+El catálogo de partida contiene 28.908 grupos. Se analizan 28.897 y se conservan aparte los 11 situados al sur de 35,95° N. Este corte de validación se conserva para comparar coberturas. El visor aplica además el contorno del IGN a los puntos representativos y oculta los grupos descartados. El original exige dos focos. El ajustado recupera los aislados. **5.346 de los aislados** coinciden con al menos una referencia.
 
 | Modelo | Serie | Grupos | Un foco | Confirmados | Probables | Posibles quemas | Descartados |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| original | todos | 28.897 | 0 | 10.810 | 18.087 | 0 | 0 |
-| original | snpp | 17.867 | 0 | 8.131 | 9.736 | 0 | 0 |
-| ajustado | todos | 68.564 | 40.084 | 15.797 | 18.029 | 34.738 | 0 |
-| ajustado | snpp | 48.198 | 30.542 | 13.102 | 9.761 | 25.335 | 0 |
+| original | todos | 28.897 | 0 | 10.810 | 4.347 | 11.685 | 2.055 |
+| original | snpp | 17.867 | 0 | 8.131 | 2.395 | 6.318 | 1.023 |
+| ajustado | todos | 68.564 | 40.084 | 15.797 | 4.312 | 40.446 | 8.009 |
+| ajustado | snpp | 48.198 | 30.542 | 13.102 | 2.384 | 27.782 | 4.930 |
 
-El visor abre el original. En el modelo ajustado se pueden explorar los casos de un solo foco. La serie `todos` da prioridad a S-NPP y admite el apoyo y relleno de NOAA. Para estudiar tendencias se vuelve a agrupar desde cero la selección de focos S-NPP. Ambas series parten de la misma depuración. Los cambios de satélite o de disponibilidad pueden alterar la serie observada.
+El visor abre el modelo original. Al cambiar al ajustado se pueden explorar los casos de un solo foco. La serie `todos` da prioridad a S-NPP y admite el apoyo y relleno de NOAA. Para estudiar tendencias se utiliza la serie de grupos calculada exclusivamente con S-NPP. Ambas series parten de la misma depuración. Los cambios de satélite o de disponibilidad pueden alterar la serie observada.
 
 ![Grupos por año de inicio y serie](graficas/series.svg)
 
 [Recuento anual](tablas/anual.csv) · [Mes y suelo](tablas/mes_suelo.csv) · [50 lugares más persistentes de cada año](tablas/lugares_actividad.csv) · [Archivos y columnas VIIRS](tablas/archivos.csv) · [Calendario de ausencias](tablas/dias_sin_datos.csv)
 
-Los recuentos se agrupan por fecha UTC de inicio. La fila `sin_recorte` conserva la base sin validar. El visor usa la hora de Madrid. La limpieza previa de VIIRS ya excluía confianza baja, los tipos distintos de 0 en SP y celdas de 500 m activas al menos 30 días en un año. Los CSV originales conservan esas observaciones. Por ello no quedan grupos descartados por esas reglas en este lote. Las coincidencias sin desplazar tienen prioridad, seguidas de fuente fija, posible quema y probable. Una ausencia de coincidencias no demuestra que el incendio sea falso.
+Los recuentos se agrupan por fecha UTC de inicio. La fila `sin_recorte` conserva la base sin validar. El visor usa la hora de Madrid. La limpieza previa de VIIRS ya excluía confianza baja, los tipos distintos de 0 en SP y celdas de 500 m activas al menos 30 días en un año. Los CSV originales conservan esas observaciones. Una coincidencia sin desplazar confirma el grupo, incluso en suelo industrial. Sin coincidencia, se descarta el suelo industrial y se marca como posible quema el suelo agrícola o un único foco. Los demás son probables. Se conserva el suelo urbano. Una ausencia de coincidencias no demuestra que el incendio sea falso.
 
-**Falta la clasificación del suelo.** No se han podido incorporar [CORINE 2012](https://land.copernicus.eu/en/products/corine-land-cover/clc-2012) y [CORINE 2018](https://land.copernicus.eu/en/products/corine-land-cover/clc2018). Se conserva `no_disponible`. La categoría de posible quema se apoya ahora en el foco único. No se asignan usos agrícolas ni industriales por inferencia. Cuando se disponga de las capas habrá que cruzar 2012–2017 con la primera y desde 2018 con la segunda, y volver a estratificar antes de comparar resultados.
+## Municipios y uso del suelo
+
+Los recintos municipales proceden del [IGN](https://api-features.ign.es/collections/administrativeunit). Se asigna cada foco al municipio que lo contiene, o al más cercano a menos de 1 km. El municipio con más focos es el principal. En un empate se prefiere el del punto representativo. El [reparto provincial](tablas/provincias.csv) cuenta solo la provincia principal. El filtro del visor admite todas las provincias del grupo.
+
+Se utiliza [CORINE Land Cover de Copernicus, distribuido por el CNIG](https://centrodedescargas.cnig.es/CentroDescargas/corine-land-cover). Se elige la edición de 2012 para grupos iniciados hasta 2017 y la de 2018 desde ese año. Cada foco toma el uso de mayor superficie en un radio de 190 m. En el grupo votan los focos con datos. El empate da mixto. La [comparación de estados](tablas/estados_antes_despues.csv) conserva los confirmados y muestra el efecto de añadir suelo. No cambia la cobertura.
+
+| Serie | Grupos | Sin municipio | Sin suelo | Sin suelo (%) |
+| --- | ---: | ---: | ---: | ---: |
+| original_todos | 28.897 | 30 | 59 | 0,20 |
+| original_snpp | 17.867 | 22 | 53 | 0,30 |
+| ajustado_todos | 68.564 | 76 | 136 | 0,20 |
+| ajustado_snpp | 48.198 | 61 | 128 | 0,27 |
 
 ## Cobertura por superficie y fuente
 
@@ -115,10 +126,12 @@ El [buscador de EGIF](https://servicio.mapa.gob.es/incendios/Search/Publico) pub
 
 ## Revisión humana y fiabilidad
 
+Consulta la [guía de revisión visual](GUIA_REVISION.md) antes de empezar.
+
 1. Trabajar con copias de la [muestra de 300](muestra_revision.csv) y la [segunda revisión de 50](muestra_doble.csv). El segundo revisor debe valorar los casos compartidos sin conocer la primera respuesta. Comparar primero esos 50 y acordar criterios si hay discrepancias frecuentes.
 2. En el [visor de Copernicus](https://browser.dataspace.copernicus.eu/) verificar las coordenadas y comparar escenas despejadas anteriores y posteriores a la fecha. Usar Landsat antes de 2017 y Sentinel-2 a partir de ese año. Registrar `etiqueta`, `revisor` y `notas` sin consultar el estado automático.
 3. Las etiquetas admitidas son `incendio`, `quema_agricola`, `industria`, `otro` y `no_se_ve`. Si las imágenes no permiten decidir, usar la última. Conservar los identificadores.
-4. La muestra corresponde a `ajustado/todos`. Semilla 20261227, asignación proporcional por periodo, disponibilidad de suelo, uno o varios focos y año provisional separado. Los [pesos](estratos.csv) reflejan la población de cada estrato. El cálculo pondera la proporción de incendios entre casos visibles de cada estrato, publica por separado el porcentaje no visible y estima un intervalo de Wilson con tamaño efectivo de Kish. Los 50 compartidos solo se cuentan una vez. No se calcula fiabilidad si falta un estrato visible.
+4. La muestra corresponde a `ajustado/todos` tras excluir los descartados. Semilla 20261227, asignación proporcional por periodo, disponibilidad de suelo, uno o varios focos y año provisional separado. Para este lote se agruparon los usos minoritarios dentro de cada periodo, número de focos y provisionalidad. Los 56 estratos iniciales pasaron a 22, con al menos tres revisiones en cada uno. Los [pesos](estratos.csv) indican cuántos grupos representa cada caso, dividiendo la población de su estrato entre la muestra asignada. La columna `usos_incluidos` recoge las clases agrupadas. El cálculo pondera la proporción de incendios entre casos visibles de cada estrato, publica por separado el porcentaje no visible y estima un intervalo de Wilson con tamaño efectivo de Kish. Los 50 compartidos solo se cuentan una vez. No se calcula fiabilidad si falta un estrato visible.
 
 Para repetir el análisis o incorporar las revisiones, consultar las [instrucciones de ejecución](../HISTORICO.md#validación-del-histórico). La validación no altera los archivos originales. Las descargas quedan fuera de Git.
 
@@ -130,3 +143,6 @@ Para repetir el análisis o incorporar las revisiones, consultar las [instruccio
 | esfire30.zip | `7276de385a92bc70ffc8225663bf8b84575532ad73d524bd32c2dee2199be27b` |
 | sin_datos.json | `8b9c8d5d1ff198ee84538a38ccc10e3a7870f17806b79ff1735ac3d780b282be` |
 | Xml_20261227_190011.zip | `01047a6179cb5116269255f0e8e4cfb13c62c5776184dad6b21be6d5c7d3aecc` |
+| CLC2012_GPKG.zip | `694412b41eddf33b4e189f239969d27b9e826d1c56bef0cfd3358dfae64f28b1` |
+| CLC2018_GPKG.zip | `735eb97dfe88e39f585ff74aec58863969679781d8aca9efa35bc872b5aecd3c` |
+| Inventario de recintos IGN, 2026-12-29 | `c2d84f10c33ca0b17b54875fe30d40a531b894e7fed5db27ceb12afebed7b830` |
